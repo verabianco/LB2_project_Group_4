@@ -14,13 +14,13 @@ def Filter(rep_fasta, tsv, out_tsv):
         for line in infile_fasta:
             line = line.strip()
             if line.startswith(">"):
-                id = line.lstrip(">")
-                rep_ids.append(id)
+                id_a = line.lstrip(">")
+                rep_ids.append(id_a)
 
         for line in inp_tsv:
             l = line.split("\t")
-            id = l[0]
-            if id in rep_ids:
+            id_b = l[0]
+            if id_b in rep_ids:
                 outfile.write(line)
 
 Filter(rep_fasta, tsv, out_tsv)
