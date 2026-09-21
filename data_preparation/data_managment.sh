@@ -30,17 +30,17 @@ RIGHE_NEG=$(wc -l < ./rep_output/rep_negative.tsv)
 TRAIN_NEG=$((RIGHE_NEG*80/100))
 BENCH_NEG=$((RIGHE_NEG*20/100))
 
-head -n $TRAIN_POS ./rep_output/rep_positive.tsv > train_pos.tsv
+head -n $TRAIN_POS ./rep_output/rep_positive.tsv > ./sets/train_pos.tsv
 tail -n $BENCH_POS ./rep_output/rep_positive.tsv > ./sets/benchmark.tsv
 
-head -n $TRAIN_NEG ./rep_output/rep_negative.tsv >> train_neg.tsv
+head -n $TRAIN_NEG ./rep_output/rep_negative.tsv >> ./sets/train_neg.tsv
 tail -n $BENCH_NEG ./rep_output/rep_negative.tsv >> ./sets/benchmark.tsv
 
 #3
 split -n l/5 train_pos.tsv pos_fold_
 split -n l/5 train_neg.tsv neg_fold_
 
-cat train_pos.tsv train_neg.tsv > ./sets/train.tsv
+cat ./sets/train_pos.tsv ./sets/train_neg.tsv > ./sets/train.tsv
 
 cat pos_fold_aa neg_fold_aa > ./cv_fold/cv_fold_1.tsv
 cat pos_fold_ab neg_fold_ab > ./cv_fold/cv_fold_2.tsv
@@ -49,4 +49,4 @@ cat pos_fold_ad neg_fold_ad > ./cv_fold/cv_fold_4.tsv
 cat pos_fold_ae neg_fold_ae > ./cv_fold/cv_fold_5.tsv
 
 rm pos_fold_* neg_fold_*
-rm train_pos.tsv train_neg.tsv
+
