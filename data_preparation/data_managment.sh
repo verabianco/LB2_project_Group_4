@@ -24,11 +24,11 @@ sort -R ./rep_output/rep_positive.tsv -o ./rep_output/rep_positive.tsv
 
 RIGHE_POS=$(wc -l < ./rep_output/rep_positive.tsv)
 TRAIN_POS=$((RIGHE_POS*80/100))
-BENCH_POS=$((RIGHE_POS*20/100))
+BENCH_POS=$((RIGHE_POS-TRAIN_POS))
 
 RIGHE_NEG=$(wc -l < ./rep_output/rep_negative.tsv)
 TRAIN_NEG=$((RIGHE_NEG*80/100))
-BENCH_NEG=$((RIGHE_NEG*20/100))
+BENCH_NEG=$((RIGHE_NEG-TRAIN_NEG))
 
 head -n $TRAIN_POS ./rep_output/rep_positive.tsv > ./sets/train_pos.tsv
 tail -n $BENCH_POS ./rep_output/rep_positive.tsv > ./sets/benchmark.tsv
@@ -37,6 +37,8 @@ head -n $TRAIN_NEG ./rep_output/rep_negative.tsv >> ./sets/train_neg.tsv
 tail -n $BENCH_NEG ./rep_output/rep_negative.tsv >> ./sets/benchmark.tsv
 
 #3
+
+
 split -n l/5 ./sets/train_pos.tsv pos_fold_
 split -n l/5 ./sets/train_neg.tsv neg_fold_
 
