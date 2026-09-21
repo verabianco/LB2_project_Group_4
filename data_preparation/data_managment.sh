@@ -37,16 +37,31 @@ head -n $TRAIN_NEG ./rep_output/rep_negative.tsv >> ./sets/train_neg.tsv
 tail -n $BENCH_NEG ./rep_output/rep_negative.tsv >> ./sets/benchmark.tsv
 
 #3
-split -n l/5 train_pos.tsv pos_fold_
-split -n l/5 train_neg.tsv neg_fold_
+split -n l/5 ./sets/train_pos.tsv pos_fold_
+split -n l/5 ./sets/train_neg.tsv neg_fold_
 
-cat ./sets/train_pos.tsv ./sets/train_neg.tsv > ./sets/train.tsv
+awk 'BEGIN{OFS="\t"} {$0=$0 OFS "fold_1"; print}' pos_fold_aa > pos_fold_aa_labeled.tsv
+awk 'BEGIN{OFS="\t"} {$0=$0 OFS "fold_1"; print}' neg_fold_aa > neg_fold_aa_labeled.tsv
 
-cat pos_fold_aa neg_fold_aa > ./cv_fold/cv_fold_1.tsv
-cat pos_fold_ab neg_fold_ab > ./cv_fold/cv_fold_2.tsv
-cat pos_fold_ac neg_fold_ac > ./cv_fold/cv_fold_3.tsv
-cat pos_fold_ad neg_fold_ad > ./cv_fold/cv_fold_4.tsv
-cat pos_fold_ae neg_fold_ae > ./cv_fold/cv_fold_5.tsv
+awk 'BEGIN{OFS="\t"} {$0=$0 OFS "fold_2"; print}' pos_fold_ab > pos_fold_ab_labeled.tsv
+awk 'BEGIN{OFS="\t"} {$0=$0 OFS "fold_2"; print}' neg_fold_ab > neg_fold_ab_labeled.tsv
+
+awk 'BEGIN{OFS="\t"} {$0=$0 OFS "fold_3"; print}' pos_fold_ac > pos_fold_ac_labeled.tsv
+awk 'BEGIN{OFS="\t"} {$0=$0 OFS "fold_3"; print}' neg_fold_ac > neg_fold_ac_labeled.tsv
+
+awk 'BEGIN{OFS="\t"} {$0=$0 OFS "fold_4"; print}' pos_fold_ad > pos_fold_ad_labeled.tsv
+awk 'BEGIN{OFS="\t"} {$0=$0 OFS "fold_4"; print}' neg_fold_ad > neg_fold_ad_labeled.tsv
+
+awk 'BEGIN{OFS="\t"} {$0=$0 OFS "fold_5"; print}' pos_fold_ae > pos_fold_ae_labeled.tsv
+awk 'BEGIN{OFS="\t"} {$0=$0 OFS "fold_5"; print}' neg_fold_ae > neg_fold_ae_labeled.tsv
+
+cat pos_fold_aa_labeled.tsv neg_fold_aa_labeled.tsv > ./cv_fold/cv_fold_1.tsv
+cat pos_fold_ab_labeled.tsv neg_fold_ab_labeled.tsv > ./cv_fold/cv_fold_2.tsv
+cat pos_fold_ac_labeled.tsv neg_fold_ac_labeled.tsv > ./cv_fold/cv_fold_3.tsv
+cat pos_fold_ad_labeled.tsv neg_fold_ad_labeled.tsv > ./cv_fold/cv_fold_4.tsv
+cat pos_fold_ae_labeled.tsv neg_fold_ae_labeled.tsv > ./cv_fold/cv_fold_5.tsv
+
+cat ./cv_fold/cv_fold_1.tsv ./cv_fold/cv_fold_2.tsv ./cv_fold/cv_fold_3.tsv ./cv_fold/cv_fold_4.tsv ./cv_fold/cv_fold_5.tsv > ./sets/train.tsv
 
 rm pos_fold_* neg_fold_*
 
