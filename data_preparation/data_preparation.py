@@ -17,7 +17,6 @@ def Filter(rep_fasta, tsv, out_tsv):
                 id_a = line.lstrip(">")
                 rep_ids.append(id_a)
 
-        len_ids = len(rep_ids)
 
         for line in inp_tsv:
             l = line.split("\t")
@@ -25,7 +24,7 @@ def Filter(rep_fasta, tsv, out_tsv):
             if id_b in rep_ids:
                 outfile.write(line)
 
-        return len_ids
+
 
 Filter(rep_fasta, tsv, out_tsv)
 
