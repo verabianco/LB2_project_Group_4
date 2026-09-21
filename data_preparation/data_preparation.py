@@ -17,6 +17,8 @@ def Filter(rep_fasta, tsv, out_tsv):
                 id_a = line.lstrip(">")
                 rep_ids.append(id_a)
 
+        print(len(rep_ids))
+
         for line in inp_tsv:
             l = line.split("\t")
             id_b = l[0]
