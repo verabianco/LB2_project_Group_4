@@ -1,2 +1,89 @@
-# LB2_project_Group_4
-Project for LB2 course. Group 4
+# Signal Peptide Prediction Pipeline (LB2 Project - Group 4)
+
+This repository contains the end-to-end bioinformatics and machine learning pipeline for the identification, analysis, and prediction of eukaryotic Signal Peptides (SPs). The project encompasses data retrieval, redundancy reduction, statistical analysis, feature extraction, classification models (von Heijne's method and SVM), cross-validation, and benchmarking.
+
+---
+
+## Project workflow
+
+The project is structured according to the following workflow:
+
+- [x] **Task 1: Data Retrieval from UniProtKB**
+- [x] **Task 2: Dataset Preprocessing, Clustering & Cross-Validation Splits**
+- [ ] **Task 3: Dataset Statistics Analysis & Visualization**
+- [ ] **Task 4: Feature Extraction for Classification**
+- [ ] **Task 5: Model Implementation (von Heijne's Algorithm & SVM Classifier)**
+- [ ] **Task 6: Cross-Validation & Blind Test Set Evaluation**
+- [ ] **Task 7: Results Discussion & Reporting**
+- [ ] **Task 8: (Optional) Extension with Additional Predictive Methods**
+- [ ] **Task 9: Final Scientific Manuscript Preparation**
+
+---
+
+## Detailed Pipeline
+
+### 1. Data Retrieval (UniProtKB)
+Positive and negative eukaryotic protein datasets were retrieved from UniProtKB using defined query parameters:
+
+* **General Criteria (Both Datasets):** Reviewed entries (Swiss-Prot), documented protein evidence, eukaryotic organisms only, no sequence fragments, and defined sequence length.
+* **Positive Dataset (Signal Peptide):** Experimentally confirmed signal peptide evidence, known cleavage site, and SP length strictly greater than 13 amino acids.
+* **Negative Dataset (Non-SP):** No signal peptide annotation (any evidence level) and experimental evidence confirming localization to non-secretory cellular compartments.
+
+A dedicated sanity-check script verifies that all downloaded records strictly adhere to these criteria.
+
+### 2. Redundancy Reduction and Dataset Partitioning
+To eliminate homology bias and prepare data for supervised learning:
+
+1. **Clustering (MMseqs2):** Positive and negative sets were clustered independently using connected-component clustering:
+   - Sequence identity threshold: 30%
+   - Sequence coverage threshold: 40% (coverage mode: both sequences)
+   - Selection of one representative sequence per cluster
+2. **Representative Mapping:** Rebuilt non-redundant tabular datasets containing exclusively representative sequences.
+3. **Train / Benchmark Split:** A stratified random split allocated 80% of positive and negative representatives to the training set and 20% to the independent benchmark set.
+4. **5-Fold Cross-Validation:** The 80% training set was split into 5 stratified subsets (folds), preserving the positive/negative ratio and recording the fold assignment for each sequence.
+
+---
+
+### 3. Dataset Statistics and Visualization *(Upcoming)*
+Exploratory data analysis of sequence lengths, amino acid composition, and cleavage site distributions across positive and negative datasets.
+
+---
+
+## Data Files Legend
+
+### Data Collection (`data_collection/`)
+
+| Folder | File Name | Entries / Dim | Description |
+| :--- | :--- | :--- | :--- |
+| `data_collection/negative/` | `negative.py` | — | Python script for sanity check and negative dataset filtering |
+| `data_collection/negative/` | `output_negative.fasta` | 20975 seqs | FASTA file containing negative protein sequences |
+| `data_collection/negative/` | `output_negative.tsv` | 20975 lines | Raw tabular dataset of negative entries from UniProtKB |
+| `data_collection/negative/` | `output_negative_labeled.tsv`| 20975 lines | Filtered and validated negative dataset with labels |
+| `data_collection/positive/` | `positive.py` | — | Python script for sanity check and positive dataset filtering |
+| `data_collection/positive/` | `output_positive.fasta` | 2961 seqs | FASTA file containing positive protein sequences |
+| `data_collection/positive/` | `output_positive.tsv` | 2961 lines | Raw tabular dataset of positive entries from UniProtKB |
+| `data_collection/positive/` | `output_positive_labeled.tsv`| 2961 lines | Filtered and validated positive dataset with labels |
+
+### Data preparation (`data_preparation/`)
+
+| Folder | File Name | Entries / Dim | Description |
+| :--- | :--- | :--- | :--- |
+| `data_preparation/` | `data_managment.sh` | — | Bash script running MMseqs2 clustering, executing the 80/20 train/benchmark split, and partitioning into 5 CV folds |
+| `data_preparation/` | `data_preparation.py` | — | Python script to filter original TSVs by matching representative sequence IDs from the MMseqs2 FASTA output |
+| `data_preparation/output_mmseq/` | `negative_cluster_all_seqs.fasta` | 20975  | Clustered negative sequences in FASTA format |
+|`data_preparation/output_mmseq/` | `negative_cluster_cluster.tsv` | 20975  | MMseqs2 cluster membership mapping (representative ID to member ID) for negative data |
+| `data_preparation/output_mmseq/` | `negative_cluster_rep_seq.fasta` | 9082 | Non-redundant representative negative sequences selected by MMseqs2 |
+| `data_preparation/output_mmseq/` | `positive_cluster_all_seqs.fasta` | 2961 | Clustered positive sequences in FASTA format |
+| `data_preparation/output_mmseq/` | `positive_cluster_cluster.tsv` | 2961 | MMseqs2 cluster membership mapping (representative ID to member ID) for positive data |
+| `data_preparation/output_mmseq/` | `positive_cluster_rep_seq.fasta` | 1104 | Non-redundant representative positive sequences selected by MMseqs2 |
+| `data_preparation/rep_output/` | `rep_negative.tsv` | 9082 | Tabular dataset containing full annotations for negative representative proteins |
+| `data_preparation/rep_output/` | `rep_positive.tsv` | 1104 | Tabular dataset containing full annotations for positive representative proteins |
+| `data_preparation/sets/` | `benchmark.tsv` | 2036 | Independent benchmarking test set (20% random stratified sample) |
+| `data_preparation/sets/` | `train.tsv` | 8148 | Full training set (80% random stratified sample) |
+| `data_preparation/sets/` | `train_pos.tsv` | 883 | Positive entries subset of the training set |
+| `data_preparation/sets/` | `train_neg.tsv` | 7265 | Negative entries subset of the training set |
+| `data_preparation/cv_fold/` | `cv_fold_1.tsv` | 1633 | Cross-validation fold 1 (stratified positive/negative balance) |
+| `data_preparation/cv_fold/` | `cv_fold_2.tsv` | 1648 | Cross-validation fold 2 (stratified positive/negative balance) |
+| `data_preparation/cv_fold/` | `cv_fold_3.tsv` | 1618 | Cross-validation fold 3 (stratified positive/negative balance) |
+| `data_preparation/cv_fold/` | `cv_fold_4.tsv` | 1625 | Cross-validation fold 4 (stratified positive/negative balance) |
+| `data_preparation/cv_fold/` | `cv_fold_5.tsv` | 1624 | Cross-validation fold 5 (stratified positive/negative balance) |

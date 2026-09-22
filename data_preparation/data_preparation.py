@@ -17,13 +17,12 @@ def Filter(rep_fasta, tsv, out_tsv):
                 id_a = line.lstrip(">")
                 rep_ids.append(id_a)
 
-
+        
         for line in inp_tsv:
             l = line.split("\t")
             id_b = l[0]
             if id_b in rep_ids:
                 outfile.write(line)
-
 
 
 Filter(rep_fasta, tsv, out_tsv)
