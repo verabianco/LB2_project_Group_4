@@ -42,8 +42,6 @@ To eliminate homology bias and prepare data for supervised learning:
 3. **Train / Benchmark Split:** A stratified random split allocated 80% of positive and negative representatives to the training set and 20% to the independent benchmark set.
 4. **5-Fold Cross-Validation:** The 80% training set was split into 5 stratified subsets (folds), preserving the positive/negative ratio and recording the fold assignment for each sequence.
 
----
-
 ### 3. Dataset Statistics and Visualization
 Exploratory data analysis of sequence lengths, amino acid composition, and cleavage site distributions across positive and negative datasets.
 
