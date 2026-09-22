@@ -14,9 +14,6 @@ The project is structured according to the following workflow:
 - Task 4: Feature Extraction for Classification
 - Task 5: Model Implementation (von Heijne's Algorithm and SVM Classifier)
 - Task 6: Cross-Validation and Blind Test Set Evaluation
-- Task 7: Results Discussion and Reporting
-- Task 8: (Optional) Extension with Additional Predictive Methods
-- Task 9: Final Scientific Manuscript Preparation
 
 ---
 
