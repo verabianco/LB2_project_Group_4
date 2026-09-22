@@ -8,15 +8,15 @@ This repository contains the end-to-end bioinformatics and machine learning pipe
 
 The project is structured according to the following workflow:
 
-- [x] **Task 1: Data Retrieval from UniProtKB**
-- [x] **Task 2: Dataset Preprocessing, Clustering & Cross-Validation Splits**
-- [ ] **Task 3: Dataset Statistics Analysis & Visualization**
-- [ ] **Task 4: Feature Extraction for Classification**
-- [ ] **Task 5: Model Implementation (von Heijne's Algorithm & SVM Classifier)**
-- [ ] **Task 6: Cross-Validation & Blind Test Set Evaluation**
-- [ ] **Task 7: Results Discussion & Reporting**
-- [ ] **Task 8: (Optional) Extension with Additional Predictive Methods**
-- [ ] **Task 9: Final Scientific Manuscript Preparation**
+- Task 1: Data Retrieval from UniProtKB
+- Task 2: Dataset Preprocessing, Clustering and Cross-Validation Splits
+- Task 3: Dataset Statistics Analysis and Visualization
+- Task 4: Feature Extraction for Classification
+- Task 5: Model Implementation (von Heijne's Algorithm and SVM Classifier)
+- Task 6: Cross-Validation and Blind Test Set Evaluation
+- Task 7: Results Discussion and Reporting
+- Task 8: (Optional) Extension with Additional Predictive Methods
+- Task 9: Final Scientific Manuscript Preparation
 
 ---
 
@@ -44,7 +44,7 @@ To eliminate homology bias and prepare data for supervised learning:
 
 ---
 
-### 3. Dataset Statistics and Visualization *(Upcoming)*
+### 3. Dataset Statistics and Visualization
 Exploratory data analysis of sequence lengths, amino acid composition, and cleavage site distributions across positive and negative datasets.
 
 ---
