@@ -43,7 +43,7 @@ To eliminate homology bias and prepare data for supervised learning:
 4. **5-Fold Cross-Validation:** The 80% training set was split into 5 stratified subsets (folds), preserving the positive/negative ratio and recording the fold assignment for each sequence.
 
 ### 3. Dataset Statistics and Visualization
-Exploratory data analysis of sequence lengths, amino acid composition, and cleavage site distributions across positive and negative datasets.
+Exploratory data analysis and quality control of the training and benchmark datasets to assess whether they provide an adequate and representative snapshot of the natural eukaryotic protein space.
 
 ---
 
