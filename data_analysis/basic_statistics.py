@@ -3,6 +3,7 @@ from sys import argv
 train_file = argv[1]
 benchmark_file = argv[2]
 
+# funzione che calcola il numero di sequenze nel training set e nel benchmark set
 def count_seq(train_file, benchmark_file):
     count_train = 0
     with open(train_file, "r") as f_train:
