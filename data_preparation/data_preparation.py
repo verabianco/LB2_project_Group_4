@@ -16,7 +16,7 @@ def Filter(rep_fasta, tsv, out_tsv):
             if line.startswith(">"):
                 id_a = line.lstrip(">")
                 rep_ids.append(id_a)
-#ciao
+
         
         for line in inp_tsv:
             l = line.split("\t")
