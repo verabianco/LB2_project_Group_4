@@ -3,6 +3,7 @@ from sys import argv
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
 
 
 train_file = argv[1]
@@ -28,7 +29,6 @@ counts = df['Taxonomy'].value_counts()
 plt.pie(counts, labels=counts.index, autopct=None, startangle=0)
 plt.title('Taxonomy Distribution')
 plt.axis('equal') 
-plt.show()
 plt.savefig('taxonomy_plot.pdf', dpi=500, format='pdf')
 
 plt.clf()
@@ -42,12 +42,18 @@ plt.savefig('pt_lenght_plot.pdf', dpi=500, format='pdf')
 plt.clf()
 
 # Distribution of SP plot
+df['NP'] = df['NP'].astype(int)
 filtered = df[df['NP'] == 1].sort_values(by='SP')
-sns.histplot(data=filtered, x='SP', bins=df['SP'].nunique())
+ax = sns.histplot(data=filtered, x='SP', bins=30)
+#sns.histplot(data=filtered, x='SP', bins=df['SP'].nunique())
 plt.title('Distribution of SP')
 plt.xlabel('Sequence Length')
 plt.ylabel('Frequency')
+plt.xticks(rotation=90)
+plt.tight_layout()
+ax.xaxis.set_major_locator(ticker.MaxNLocator(10))
 plt.savefig('distribution_sp.pdf', dpi=500, format='pdf')
+plt.show()
 plt.clf()
 
 
