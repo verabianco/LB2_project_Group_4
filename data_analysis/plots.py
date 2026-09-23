@@ -53,6 +53,7 @@ plt.xticks(rotation=90)
 plt.tight_layout()
 ax.xaxis.set_major_locator(ticker.MaxNLocator(10))
 plt.savefig('distribution_sp.pdf', dpi=500, format='pdf')
+plt.show()
 plt.clf()
 
 
