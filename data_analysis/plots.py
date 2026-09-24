@@ -107,7 +107,6 @@ plt.xticks(rotation=90)
 plt.tight_layout()
 ax.xaxis.set_major_locator(ticker.MaxNLocator(10))
 plt.savefig('./plots_train/distribution_sp_train.pdf', dpi=500, format='pdf')
-plt.show()
 plt.clf()
 
 # Distribution of SP plot benchmark set
@@ -122,7 +121,6 @@ plt.xticks(rotation=90)
 plt.tight_layout()
 ax.xaxis.set_major_locator(ticker.MaxNLocator(10))
 plt.savefig('./plots_bench/distribution_sp_bench.pdf', dpi=500, format='pdf')
-plt.show()
 plt.clf()
 #end region
 
