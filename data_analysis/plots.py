@@ -77,23 +77,26 @@ plt.clf()
 #region Protein lenghts
 #Protein lengths (positive vs negative) plot training set
 vp=sns.violinplot(data=df_train, x='NP', y='Length')
-vp.set_ylim(0, 10000)
+vp.set_ylim(-20, 6000)
 plt.title('Distibution of protein Length (Positive vs Negative Training Set)')
 plt.xlabel('Class (0 = Negative, 1 = Positive)')
 plt.ylabel('Sequence Length')
+plt.tight_layout()
+plt.show()
 plt.savefig('./plots_train/pt_lenght_plot_train.pdf', dpi=500, format='pdf', bbox_inches ='tight')
 plt.clf()
 
 #Protein lengths (positive vs negative) plot bench set
 vp=sns.violinplot(data=df_bench, x='NP', y='Length')
-vp.set_ylim(0, 10000)
+vp.set_ylim(-20, 6000)
 plt.title('Distibution of protein Length (Positive vs Negative) Benchmark Set')
 plt.xlabel('Class (0 = Negative, 1 = Positive)')
 plt.ylabel('Sequence Length')
+plt.tight_layout()
+plt.show()
 plt.savefig('./plots_bench/pt_lenght_plot_bench.pdf', dpi=500, format='pdf', bbox_inches ='tight')
 plt.clf()
 #endregion
-
 #region Distribution SP
 # Distribution of SP plot training set
 df_train['NP'] = df_train['NP'].astype(int)
