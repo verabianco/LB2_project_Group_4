@@ -8,41 +8,49 @@ This repository contains the end-to-end bioinformatics and machine learning pipe
 
 The project is structured according to the following workflow:
 
-- Task 1: Data Retrieval from UniProtKB
-- Task 2: Dataset Preprocessing, Clustering and Cross-Validation Splits
-- Task 3: Dataset Statistics Analysis and Visualization
-- Task 4: Feature Extraction for Classification
-- Task 5: Model Implementation (von Heijne's Algorithm and SVM Classifier)
-- Task 6: Cross-Validation and Blind Test Set Evaluation
+* Task 1: Data Retrieval from UniProtKB
+* Task 2: Dataset Preprocessing, Clustering and Cross-Validation Splits
+* Task 3: Dataset Statistics Analysis and Visualization
+* Task 4: Feature Extraction for Classification
+* Task 5: Model Implementation (von Heijne's Algorithm and SVM Classifier)
+* Task 6: Cross-Validation and Blind Test Set Evaluation
+* Task 7: Results Discussion and Reporting
+* Task 8: (Optional) Extension with Additional Predictive Methods
+* Task 9: Final Scientific Manuscript Preparation
 
 ---
 
 ## Detailed Pipeline
 
-### 1. Data Retrieval (UniProtKB)
+### Data Retrieval (UniProtKB)
 Positive and negative eukaryotic protein datasets were retrieved from UniProtKB using defined query parameters:
 
 * **General Criteria (Both Datasets):** Reviewed entries (Swiss-Prot), documented protein evidence, eukaryotic organisms only, no sequence fragments, and defined sequence length.
 * **Positive Dataset (Signal Peptide):** Experimentally confirmed signal peptide evidence, known cleavage site, and SP length strictly greater than 13 amino acids.
 * **Negative Dataset (Non-SP):** No signal peptide annotation (any evidence level) and experimental evidence confirming localization to non-secretory cellular compartments.
 
-A dedicated sanity-check script verifies that all downloaded records strictly meet these criteria.
+A dedicated sanity-check script verifies that all downloaded records strictly adhere to these criteria.
 
-
-### 2. Redundancy Reduction and Dataset Partitioning
+### Redundancy Reduction and Dataset Partitioning
 To eliminate homology bias and prepare data for supervised learning:
 
-1. **Clustering (MMseqs2):** Positive and negative sets were clustered independently using connected-component clustering:
++ **Clustering (MMseqs2):** Positive and negative sets were clustered independently using connected-component clustering:
    - Sequence identity threshold: 30%
    - Sequence coverage threshold: 40% (coverage mode: both sequences)
    - Selection of one representative sequence per cluster
-2. **Representative Mapping:** Rebuilt non-redundant tabular datasets containing exclusively representative sequences.
-3. **Train / Benchmark Split:** A stratified random split allocated 80% of positive and negative representatives to the training set and 20% to the independent benchmark set.
-4. **5-Fold Cross-Validation:** The 80% training set was split into 5 stratified subsets (folds), preserving the positive/negative ratio and recording the fold assignment for each sequence.
++ **Representative Mapping:** Rebuilt non-redundant tabular datasets containing exclusively representative sequences.
++ **Train / Benchmark Split:** A stratified random split allocated 80% of positive and negative representatives to the training set and 20% to the independent benchmark set.
++ **5-Fold Cross-Validation:** The 80% training set was split into 5 stratified subsets (folds), preserving the positive/negative ratio and recording the fold assignment for each sequence.
 
-### 3. Dataset Statistics and Visualization
-Exploratory data analysis and quality control of the training and benchmark datasets to assess whether they provide an adequate and representative snapshot of the natural eukaryotic protein space.
+### Dataset Statistics and Visualization
+Statistical analyses performed on the training and benchmark sets to evaluate and compare their overall composition.
 
+Plots generated using the Seaborn library for dataset characterization and visualization (benchmark and training sets):   
+- Signal peptide (SP) length distribution   
+- Protein length distribution (positive vs. negative)   
+- Comparative amino acid composition of SPs vs. background   
+- Taxonomic classification (kingdom and species level)   
+- Sequence logos of SP cleavage sites (generated using weblogo.berkeley.edu)  
 ---
 
 ## Data Files Legend
