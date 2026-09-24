@@ -16,13 +16,13 @@ sns.set_theme()
 sns.set_theme(
     context='talk',
     style='darkgrid',
-    palette='Set2',
+    palette='Paired',
     font='sans-serif',
     font_scale=1,
     color_codes=True,
     rc={'axes.facecolor': '.9', 'grid.color':'.8'}
 )
-#region taxonomy plot
+#region Taxonomy plot
 #taxonomy plot train
 taxa= ['Metazoa', 'Fungi', 'Viridiplantae']
 discard_taxa= ['Amoebozoa', 'Cryptophyceae', 'Discoba', 'Glaucocystophyceae', 'Haptista', 'Metamonada', 'Rhodophyta', 'Sar']
@@ -31,7 +31,7 @@ counts = df_train['Taxonomy'].value_counts()
 plt.pie(counts, labels=counts.index, autopct=None, startangle=0)
 plt.title('Taxonomy Distribution (Training Set)')
 plt.axis('equal') 
-plt.savefig('taxonomy_plot_train.pdf', dpi=500, format='pdf')
+plt.savefig('./plots_train/taxonomy_plot_train.pdf', dpi=500, format='pdf')
 plt.clf()
  
 #taxonomy plot bench
@@ -42,29 +42,59 @@ counts = df_bench['Taxonomy'].value_counts()
 plt.pie(counts, labels=counts.index, autopct=None, startangle=0)
 plt.title('Taxonomy Distribution (Benchmark Set) ')
 plt.axis('equal') 
-plt.savefig('taxonomy_plot_bench.pdf', dpi=500, format='pdf')
+plt.savefig('./plots_bench/taxonomy_plot_bench.pdf', dpi=500, format='pdf')
 plt.clf()
 #endregion
-#region protein lenghts
 
+#region Species plot
+# species plot train
+n = 100
+counts1 = df_train['Species'].value_counts()
+rare_species = counts1[counts1 < n].index.tolist()
+df_train.loc[df_train['Species'].isin(rare_species), 'Species'] = 'Others'
+counts = df_train['Species'].value_counts()
+plt.pie(counts, labels=counts.index, autopct=None, startangle=0)
+plt.title('Species Distribution (Training Set)')
+plt.axis('equal') 
+plt.savefig('./plots_train/species_plot_train.pdf', dpi=500, format='pdf', bbox_inches ='tight')
+plt.clf()
+
+# species plot benchmark
+#df_train.loc[df_train['Species'].isin(discard_taxa), 'Taxonomy'] = 'Others'
+n = 100
+counts1 = df_bench['Species'].value_counts()
+rare_species = counts1[counts1 < n].index.tolist()
+df_bench.loc[df_bench['Species'].isin(rare_species), 'Species'] = 'Others'
+counts = df_bench['Species'].value_counts()
+plt.pie(counts, labels=counts.index, autopct=None, startangle=0)
+plt.title('Species Distribution (Benchmark Set)')
+plt.axis('equal') 
+plt.savefig('./plots_bench/species_plot_benchmark.pdf', dpi=500, format='pdf', bbox_inches ='tight')
+plt.clf()
+#endregion
+
+
+#region Protein lenghts
 #Protein lengths (positive vs negative) plot training set
-sns.violinplot(data=df_train, x='NP', y='Length')
+vp=sns.violinplot(data=df_train, x='NP', y='Length')
+vp.set_ylim(0, 10000)
 plt.title('Distibution of protein Length (Positive vs Negative Training Set)')
 plt.xlabel('Class (0 = Negative, 1 = Positive)')
 plt.ylabel('Sequence Length')
-plt.savefig('pt_lenght_plot_train.pdf', dpi=500, format='pdf')
+plt.savefig('./plots_train/pt_lenght_plot_train.pdf', dpi=500, format='pdf', bbox_inches ='tight')
 plt.clf()
 
 #Protein lengths (positive vs negative) plot bench set
-sns.violinplot(data=df_bench, x='NP', y='Length')
+vp=sns.violinplot(data=df_bench, x='NP', y='Length')
+vp.set_ylim(0, 10000)
 plt.title('Distibution of protein Length (Positive vs Negative) Benchmark Set')
 plt.xlabel('Class (0 = Negative, 1 = Positive)')
 plt.ylabel('Sequence Length')
-plt.savefig('pt_lenght_plot_bench.pdf', dpi=500, format='pdf')
+plt.savefig('./plots_bench/pt_lenght_plot_bench.pdf', dpi=500, format='pdf', bbox_inches ='tight')
 plt.clf()
 #endregion
 
-#region distribution sp
+#region Distribution SP
 # Distribution of SP plot training set
 df_train['NP'] = df_train['NP'].astype(int)
 filtered = df_train[df_train['NP'] == 1].sort_values(by='SP')
@@ -76,7 +106,8 @@ plt.ylabel('Frequency')
 plt.xticks(rotation=90)
 plt.tight_layout()
 ax.xaxis.set_major_locator(ticker.MaxNLocator(10))
-plt.savefig('distribution_sp_train.pdf', dpi=500, format='pdf')
+plt.savefig('./plots_train/distribution_sp_train.pdf', dpi=500, format='pdf')
+plt.show()
 plt.clf()
 
 # Distribution of SP plot benchmark set
@@ -90,11 +121,14 @@ plt.ylabel('Frequency')
 plt.xticks(rotation=90)
 plt.tight_layout()
 ax.xaxis.set_major_locator(ticker.MaxNLocator(10))
-plt.savefig('distribution_sp_bench.pdf', dpi=500, format='pdf')
+plt.savefig('./plots_bench/distribution_sp_bench.pdf', dpi=500, format='pdf')
+plt.show()
 plt.clf()
 #end region
 
-#region barplot
+
+
+#region Barplots
 #comparative aminoacids with swiss-prot background
 
 background={'A': 8.25  , 'G': 7.07,'V': 6.85, 'L': 9.64 , 'I': 5.90 , 'P': 4.75 , 'M': 2.41 , #apolar
@@ -110,7 +144,7 @@ dataset_train={'A': 0  , 'G':0,'V': 0, 'L': 0 , 'I': 0 , 'P': 0 , 'M': 0 , #apol
 dataset_bench={'A': 0  , 'G':0,'V': 0, 'L': 0 , 'I': 0 , 'P': 0 , 'M': 0 , #apolar
             'Q': 0 ,'S': 0, 'T': 0, 'N': 0, 'C': 0, 'H': 0, #polar
              'E': 0, 'K': 0 , 'D': 0, 'R': 0 , #charged
-             'F': 0, 'Y' :0,'W': 0  } #aromaticss
+             'F': 0, 'Y' :0,'W': 0  } #aromatic
 
 
 unknown=[] #lettere non associate agli amminoacidi convenzionali
@@ -153,13 +187,16 @@ for name, seq in zip(names, seq):
                     unknown.append(aa)
                     continue
 
+#print(total)
 
 for aa in list(dataset_train.keys()):
     dataset_train[aa]=dataset_train[aa]*100/total_train
-
+#print(dataset)
 for aa in list(dataset_bench.keys()):
     dataset_bench[aa]=dataset_bench[aa]*100/total_bench
 
+print(dataset_bench)
+#region Barplots
 
 #training
 aminodf = pd.DataFrame([background, dataset_train])
@@ -198,7 +235,7 @@ plt.xlabel("AminoAcids")
 plt.ylabel("Percentage")
 plt.title("Comparative AminoAcids Analysis for Training set- SwissProt Background")
 plt.tight_layout()
-plt.savefig('barplot_train.pdf', dpi=500, format='pdf')
+plt.savefig('./plots_train/barplot_train.pdf', dpi=500, format='pdf')
 plt.clf()
 
 #bench
@@ -238,19 +275,19 @@ plt.xlabel("AminoAcids")
 plt.ylabel("Percentage")
 plt.title("Comparative AminoAcids Analysis for Benchmarck set- SwissProt Background")
 plt.tight_layout()
-plt.savefig('barplot_bench.pdf', dpi=500, format='pdf')
+plt.savefig('./plots_bench/barplot_bench.pdf', dpi=500, format='pdf')
 plt.clf()
 
 #endregion
 
-#region logo
+#region Logo
 
 #train
 filtered_df_train = df_train[df_train["NP"] == 1]
 filtered_df_train = filtered_df_train.reset_index(drop=True)
 names=[]
 sequences=[]
-with open(pos_fasta, 'r') as pos, open('SP_region_train.txt', 'w') as output:
+with open(pos_fasta, 'r') as pos, open('./plots_train/SP_region_train.txt', 'w') as output:
     for line in pos:
         l1 = line.strip()
         if l1.startswith(">"):
@@ -258,10 +295,10 @@ with open(pos_fasta, 'r') as pos, open('SP_region_train.txt', 'w') as output:
         elif not l1.startswith(">"):
             sequences.append(l1)
 
-    for name in names:
+    for name, seq in zip(names, sequences):
         if name in list(filtered_df_train['Ids']):
             CS = int(filtered_df_train.loc[filtered_df_train['Ids'] == name, 'SP'].item())
-            output.write(l1[CS-13:CS]+'|'+l1[CS:CS+2]+'\n')
+            output.write(seq[CS-13:CS]+'|'+seq[CS:CS+2]+'\n')
         else: continue
 
 #bench
@@ -269,7 +306,7 @@ filtered_df_bench = df_bench[df_bench["NP"] == 1]
 filtered_df_bench = filtered_df_bench.reset_index(drop=True)
 names=[]
 sequences=[]
-with open(pos_fasta, 'r') as pos, open('SP_region_bench.txt', 'w') as output:
+with open(pos_fasta, 'r') as pos, open('./plots_bench/SP_region_bench.txt', 'w') as output:
     for line in pos:
         l1 = line.strip()
         if l1.startswith(">"):
@@ -277,12 +314,10 @@ with open(pos_fasta, 'r') as pos, open('SP_region_bench.txt', 'w') as output:
         elif not l1.startswith(">"):
             sequences.append(l1)
 
-    for name in names:
+    for name, seq in zip(names, sequences):
         if name in list(filtered_df_bench['Ids']):
             CS = int(filtered_df_bench.loc[filtered_df_bench['Ids'] == name, 'SP'].item())
-            output.write(l1[CS-13:CS]+'|'+l1[CS:CS+2]+'\n')
+            output.write(seq[CS-13:CS]+'|'+seq[CS:CS+2]+'\n')
         else: continue
 
 #endregion
-
-
