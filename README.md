@@ -8,15 +8,15 @@ This repository contains the end-to-end bioinformatics and machine learning pipe
 
 The project is structured according to the following workflow:
 
-1- Task 1: Data Retrieval from UniProtKB
-2- Task 2: Dataset Preprocessing, Clustering and Cross-Validation Splits
-3- Task 3: Dataset Statistics Analysis and Visualization
-4- Task 4: Feature Extraction for Classification
-5- Task 5: Model Implementation (von Heijne's Algorithm and SVM Classifier)
-6- Task 6: Cross-Validation and Blind Test Set Evaluation
-7- Task 7: Results Discussion and Reporting
-8- Task 8: (Optional) Extension with Additional Predictive Methods
-9- Task 9: Final Scientific Manuscript Preparation
+* Task 1: Data Retrieval from UniProtKB
+* Task 2: Dataset Preprocessing, Clustering and Cross-Validation Splits
+* Task 3: Dataset Statistics Analysis and Visualization
+* Task 4: Feature Extraction for Classification
+* Task 5: Model Implementation (von Heijne's Algorithm and SVM Classifier)
+* Task 6: Cross-Validation and Blind Test Set Evaluation
+* Task 7: Results Discussion and Reporting
+* Task 8: (Optional) Extension with Additional Predictive Methods
+* Task 9: Final Scientific Manuscript Preparation
 
 ---
 
