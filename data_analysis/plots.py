@@ -7,10 +7,11 @@ import matplotlib.ticker as ticker
 
 
 train_file = argv[1]
-df=pd.read_csv(train_file, sep='\t', header=None, names=['Ids', 'Species', 'Taxonomy', 'Length', 'SP', 'NP', 'Fold'] )
-pos_fasta = argv[2]
-neg_fasta= argv[3]
-print(df.head())
+benchmark_file=argv[2]
+df_train=pd.read_csv(train_file, sep='\t', header=None, names=['Ids', 'Species', 'Taxonomy', 'Length', 'SP', 'NP', 'Fold'] )
+df_bench=pd.read_csv(benchmark_file, sep='\t', header=None, names=['Ids', 'Species', 'Taxonomy', 'Length', 'SP', 'NP', 'Fold'] )
+pos_fasta = argv[3]
+neg_fasta= argv[4]
 sns.set_theme()
 sns.set_theme(
     context='talk',
@@ -21,41 +22,79 @@ sns.set_theme(
     color_codes=True,
     rc={'axes.facecolor': '.9', 'grid.color':'.8'}
 )
-#taxonomy plot
+#region taxonomy plot
+#taxonomy plot train
 taxa= ['Metazoa', 'Fungi', 'Viridiplantae']
 discard_taxa= ['Amoebozoa', 'Cryptophyceae', 'Discoba', 'Glaucocystophyceae', 'Haptista', 'Metamonada', 'Rhodophyta', 'Sar']
-df.loc[df['Taxonomy'].isin(discard_taxa), 'Taxonomy'] = 'Others'
-counts = df['Taxonomy'].value_counts()
+df_train.loc[df_train['Taxonomy'].isin(discard_taxa), 'Taxonomy'] = 'Others'
+counts = df_train['Taxonomy'].value_counts()
 plt.pie(counts, labels=counts.index, autopct=None, startangle=0)
-plt.title('Taxonomy Distribution')
+plt.title('Taxonomy Distribution (Training Set)')
 plt.axis('equal') 
-plt.savefig('taxonomy_plot.pdf', dpi=500, format='pdf')
-
+plt.savefig('taxonomy_plot_train.pdf', dpi=500, format='pdf')
 plt.clf()
+ 
+#taxonomy plot bench
+taxa= ['Metazoa', 'Fungi', 'Viridiplantae']
+discard_taxa= ['Amoebozoa', 'Cryptophyceae', 'Discoba', 'Glaucocystophyceae', 'Haptista', 'Metamonada', 'Rhodophyta', 'Sar']
+df_bench.loc[df_bench['Taxonomy'].isin(discard_taxa), 'Taxonomy'] = 'Others'
+counts = df_bench['Taxonomy'].value_counts()
+plt.pie(counts, labels=counts.index, autopct=None, startangle=0)
+plt.title('Taxonomy Distribution (Benchmark Set) ')
+plt.axis('equal') 
+plt.savefig('taxonomy_plot_bench.pdf', dpi=500, format='pdf')
+plt.clf()
+#endregion
+#region protein lenghts
 
-#Protein lengths (positive vs negative) plot
-sns.violinplot(data=df, x='NP', y='Length')
-plt.title('Distibution of protein Length (Positive vs Negative)')
+#Protein lengths (positive vs negative) plot training set
+sns.violinplot(data=df_train, x='NP', y='Length')
+plt.title('Distibution of protein Length (Positive vs Negative Training Set)')
 plt.xlabel('Class (0 = Negative, 1 = Positive)')
 plt.ylabel('Sequence Length')
-plt.savefig('pt_lenght_plot.pdf', dpi=500, format='pdf')
+plt.savefig('pt_lenght_plot_train.pdf', dpi=500, format='pdf')
 plt.clf()
 
-# Distribution of SP plot
-df['NP'] = df['NP'].astype(int)
-filtered = df[df['NP'] == 1].sort_values(by='SP')
+#Protein lengths (positive vs negative) plot bench set
+sns.violinplot(data=df_bench, x='NP', y='Length')
+plt.title('Distibution of protein Length (Positive vs Negative) Benchmark Set')
+plt.xlabel('Class (0 = Negative, 1 = Positive)')
+plt.ylabel('Sequence Length')
+plt.savefig('pt_lenght_plot_bench.pdf', dpi=500, format='pdf')
+plt.clf()
+#endregion
+
+#region distribution sp
+# Distribution of SP plot training set
+df_train['NP'] = df_train['NP'].astype(int)
+filtered = df_train[df_train['NP'] == 1].sort_values(by='SP')
 ax = sns.histplot(data=filtered, x='SP', bins=30)
-#sns.histplot(data=filtered, x='SP', bins=df['SP'].nunique())
-plt.title('Distribution of SP')
+#sns.histplot(data=filtered, x='SP', bins=df_train['SP'].nunique())
+plt.title('Distribution of SP (Training Set)')
 plt.xlabel('Sequence Length')
 plt.ylabel('Frequency')
 plt.xticks(rotation=90)
 plt.tight_layout()
 ax.xaxis.set_major_locator(ticker.MaxNLocator(10))
-plt.savefig('distribution_sp.pdf', dpi=500, format='pdf')
+plt.savefig('distribution_sp_train.pdf', dpi=500, format='pdf')
 plt.show()
 plt.clf()
 
+# Distribution of SP plot benchmark set
+df_bench['NP'] = df_bench['NP'].astype(int)
+filtered = df_bench[df_bench['NP'] == 1].sort_values(by='SP')
+ax = sns.histplot(data=filtered, x='SP', bins=30)
+#sns.histplot(data=filtered, x='SP', bins=df_bench['SP'].nunique())
+plt.title('Distribution of SP (Benchmark Set)')
+plt.xlabel('Sequence Length')
+plt.ylabel('Frequency')
+plt.xticks(rotation=90)
+plt.tight_layout()
+ax.xaxis.set_major_locator(ticker.MaxNLocator(10))
+plt.savefig('distribution_sp_bench.pdf', dpi=500, format='pdf')
+plt.show()
+plt.clf()
+#end region
 
 
 #comparative aminoacids with swiss-prot background
