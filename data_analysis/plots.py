@@ -77,7 +77,6 @@ plt.xticks(rotation=90)
 plt.tight_layout()
 ax.xaxis.set_major_locator(ticker.MaxNLocator(10))
 plt.savefig('distribution_sp_train.pdf', dpi=500, format='pdf')
-plt.show()
 plt.clf()
 
 # Distribution of SP plot benchmark set
@@ -92,11 +91,10 @@ plt.xticks(rotation=90)
 plt.tight_layout()
 ax.xaxis.set_major_locator(ticker.MaxNLocator(10))
 plt.savefig('distribution_sp_bench.pdf', dpi=500, format='pdf')
-plt.show()
 plt.clf()
 #end region
 
-
+#region barplot
 #comparative aminoacids with swiss-prot background
 
 background={'A': 8.25  , 'G': 7.07,'V': 6.85, 'L': 9.64 , 'I': 5.90 , 'P': 4.75 , 'M': 2.41 , #apolar
@@ -104,47 +102,67 @@ background={'A': 8.25  , 'G': 7.07,'V': 6.85, 'L': 9.64 , 'I': 5.90 , 'P': 4.75 
              'E': 6.71, 'K': 5.79 , 'D': 5.46, 'R': 5.52 , #charged
              'F': 3.86, 'Y' :2.92,'W': 1.10  } #aromatic
 
-dataset={'A': 0  , 'G':0,'V': 0, 'L': 0 , 'I': 0 , 'P': 0 , 'M': 0 , #apolar
+dataset_train={'A': 0  , 'G':0,'V': 0, 'L': 0 , 'I': 0 , 'P': 0 , 'M': 0 , #apolar
             'Q': 0 ,'S': 0, 'T': 0, 'N': 0, 'C': 0, 'H': 0, #polar
              'E': 0, 'K': 0 , 'D': 0, 'R': 0 , #charged
              'F': 0, 'Y' :0,'W': 0  } #aromatic
 
-total=0
+dataset_bench={'A': 0  , 'G':0,'V': 0, 'L': 0 , 'I': 0 , 'P': 0 , 'M': 0 , #apolar
+            'Q': 0 ,'S': 0, 'T': 0, 'N': 0, 'C': 0, 'H': 0, #polar
+             'E': 0, 'K': 0 , 'D': 0, 'R': 0 , #charged
+             'F': 0, 'Y' :0,'W': 0  } #aromaticss
+
+
 unknown=[] #lettere non associate agli amminoacidi convenzionali
-with open(pos_fasta, 'r') as pos:
+names=[]
+seq=[]
+total_train=0
+total_bench=0
+with open(pos_fasta, 'r') as pos, open(neg_fasta, 'r') as neg:
     for line in pos:
         l1 = line.strip()
+        if l1.startswith(">"):
+            names.append(l1[1:])
         if not l1.startswith(">"):
-            for aa in l1:
-                total+=1
-                if aa in list(dataset.keys()):
-                    dataset[aa]+=1
+            seq.append(l1)
+
+    for line in neg:
+            l1 = line.strip()
+            if l1.startswith(">"):
+                names.append(l1[1:])
+            if not l1.startswith(">"):
+                seq.append(l1)
+
+for name, seq in zip(names, seq):
+
+    if name in list(df_train['Ids']):
+
+        for aa in seq:
+            total_train+=1
+            if aa in list(dataset_train.keys()):
+                dataset_train[aa]+=1
+            else:
+                unknown.append(aa)
+                continue
+    if name in list(df_bench['Ids']):
+            for aa in seq:
+                total_bench+=1
+                if aa in list(dataset_bench.keys()):
+                    dataset_bench[aa]+=1
                 else:
                     unknown.append(aa)
                     continue
 
-with open(neg_fasta, 'r') as neg:
-    for line in neg:
-            l1 = line.strip()
-            if not l1.startswith(">"):
-                for aa in l1:
-                    total+=1
-                    if aa in list(dataset.keys()):
-                        dataset[aa]+=1
-                    else:
-                        unknown.append(aa)
-                        continue
+
+for aa in list(dataset_train.keys()):
+    dataset_train[aa]=dataset_train[aa]*100/total_train
+
+for aa in list(dataset_bench.keys()):
+    dataset_bench[aa]=dataset_bench[aa]*100/total_bench
 
 
-
-#print(total)
-
-for aa in list(dataset.keys()):
-    dataset[aa]=dataset[aa]*100/total
-#print(dataset)
-
-aminodf = pd.DataFrame([background, dataset])
-#print(aminodf)
+#training
+aminodf = pd.DataFrame([background, dataset_train])
 
 plot_df = (
     aminodf.T
@@ -156,10 +174,6 @@ plot_df = (
           value_name="value"
       )
 )
-
-#h=sns.histplot(data=aminodf, )
-
-
 
 fig, ax = plt.subplots(figsize=(16, 6))
 
@@ -175,31 +189,68 @@ sns.barplot(
 
 ax.legend(
     title="Legend",
-    labels=["Background", "Dataset"],
+    labels=["Background", "Training Dataset"],
     loc="upper right",
     frameon=True
 )
 
 plt.xlabel("AminoAcids")
 plt.ylabel("Percentage")
-plt.title("Comparative AminoAcids Analysis - SwissProt Background")
+plt.title("Comparative AminoAcids Analysis for Training set- SwissProt Background")
 plt.tight_layout()
-#plt.show()
-
-
-
-#plt.show()
-plt.savefig('barplot.pdf', dpi=500, format='pdf')
+plt.savefig('barplot_train.pdf', dpi=500, format='pdf')
 plt.clf()
 
+#bench
+aminodf = pd.DataFrame([background, dataset_bench])
 
-#for sp logo
+plot_df = (
+    aminodf.T
+      .rename_axis("dataset")
+      .reset_index()
+      .melt(
+          id_vars="dataset",
+          var_name="group",
+          value_name="value"
+      )
+)
 
-filtered_df = df[df["NP"] == 1]
-filtered_df = filtered_df.reset_index(drop=True)
+fig, ax = plt.subplots(figsize=(16, 6))
+
+sns.barplot(
+    data=plot_df,
+    x="dataset",
+    y="value",
+    hue="group",
+    dodge=True,
+    errorbar=None,
+    gap=0.15
+)
+
+ax.legend(
+    title="Legend",
+    labels=["Background", "Benchmarck Dataset"],
+    loc="upper right",
+    frameon=True
+)
+
+plt.xlabel("AminoAcids")
+plt.ylabel("Percentage")
+plt.title("Comparative AminoAcids Analysis for Benchmarck set- SwissProt Background")
+plt.tight_layout()
+plt.savefig('barplot_bench.pdf', dpi=500, format='pdf')
+plt.clf()
+
+#endregion
+
+#region logo
+
+#train
+filtered_df_train = df_train[df_train["NP"] == 1]
+filtered_df_train = filtered_df_train.reset_index(drop=True)
 names=[]
 sequences=[]
-with open(pos_fasta, 'r') as pos, open('SP_region.txt', 'w') as output:
+with open(pos_fasta, 'r') as pos, open('SP_region_train.txt', 'w') as output:
     for line in pos:
         l1 = line.strip()
         if l1.startswith(">"):
@@ -208,8 +259,30 @@ with open(pos_fasta, 'r') as pos, open('SP_region.txt', 'w') as output:
             sequences.append(l1)
 
     for name in names:
-        if name in list(filtered_df['Ids']):
-            CS = int(filtered_df.loc[filtered_df['Ids'] == name, 'SP'].item())
-            #print(CS)
+        if name in list(filtered_df_train['Ids']):
+            CS = int(filtered_df_train.loc[filtered_df_train['Ids'] == name, 'SP'].item())
             output.write(l1[CS-13:CS]+'|'+l1[CS:CS+2]+'\n')
         else: continue
+
+#bench
+filtered_df_bench = df_bench[df_bench["NP"] == 1]
+filtered_df_bench = filtered_df_bench.reset_index(drop=True)
+names=[]
+sequences=[]
+with open(pos_fasta, 'r') as pos, open('SP_region_bench.txt', 'w') as output:
+    for line in pos:
+        l1 = line.strip()
+        if l1.startswith(">"):
+            names.append(l1[1:])
+        elif not l1.startswith(">"):
+            sequences.append(l1)
+
+    for name in names:
+        if name in list(filtered_df_bench['Ids']):
+            CS = int(filtered_df_bench.loc[filtered_df_bench['Ids'] == name, 'SP'].item())
+            output.write(l1[CS-13:CS]+'|'+l1[CS:CS+2]+'\n')
+        else: continue
+
+#endregion
+
+
