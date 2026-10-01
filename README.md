@@ -97,5 +97,6 @@ Datas of training and benchmaek sets are analysed and plotted. No significant di
 
 ### Taxonomy composition
 
+<img width="851" height="355" alt="image" src="https://github.com/user-attachments/assets/448ab751-e9a6-4d3b-ba89-bb82666863ea" />
 
 
