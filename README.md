@@ -99,6 +99,27 @@ Datas of training and benchmaek sets are analysed and plotted. No significant di
 
 <img width="851" height="355" alt="image" src="https://github.com/user-attachments/assets/448ab751-e9a6-4d3b-ba89-bb82666863ea" />
 
+### Model Training (von Heijne's Method) (`model_training/`)
+
+| Folder | File Name | Entries / Dim | Description |
+| :--- | :--- | :--- | :--- |
+| `model_training/results_cv0/` | `heat_map_0.png` | — | Heatmap visualization of the PSWM for CV fold 0 |
+| `model_training/results_cv0/` | `results0.txt` | — | Text file containing the model matrix, optimal threshold, and F1 score for CV fold 0 |
+| `model_training/results_cv0/` | `roc_curve_0.png` | — | ROC curve plot and AUC score for CV fold 0 |
+| `model_training/results_cv1/` | `heat_map_1.png` | — | Heatmap visualization of the PSWM for CV fold 1 |
+| `model_training/results_cv1/` | `results1.txt` | — | Text file containing the model matrix, optimal threshold, and F1 score for CV fold 1 |
+| `model_training/results_cv1/` | `roc_curve_1.png` | — | ROC curve plot and AUC score for CV fold 1 |
+| `model_training/results_cv2/` | `heat_map_2.png` | — | Heatmap visualization of the PSWM for CV fold 2 |
+| `model_training/results_cv2/` | `results2.txt` | — | Text file containing the model matrix, optimal threshold, and F1 score for CV fold 2 |
+| `model_training/results_cv2/` | `roc_curve_2.png` | — | ROC curve plot and AUC score for CV fold 2 |
+| `model_training/results_cv3/` | `heat_map_3.png` | — | Heatmap visualization of the PSWM for CV fold 3 |
+| `model_training/results_cv3/` | `results3.txt` | — | Text file containing the model matrix, optimal threshold, and F1 score for CV fold 3 |
+| `model_training/results_cv3/` | `roc_curve_3.png` | — | ROC curve plot and AUC score for CV fold 3 |
+| `model_training/results_cv4/` | `heat_map_4.png` | — | Heatmap visualization of the PSWM for CV fold 4 |
+| `model_training/results_cv4/` | `results4.txt` | — | Text file containing the model matrix, optimal threshold, and F1 score for CV fold 4 |
+| `model_training/results_cv4/` | `roc_curve_4.png` | — | ROC curve plot and AUC score for CV fold 4 |
+| `model_training/` | `model_training.py` | — | Python script for the PSWM training, sliding window, and 5-fold cross-validation |
+| `model_training/` | `results.txt` | — | Text file containing the definitive classification threshold and final standard error (SE) |
 
 
 
