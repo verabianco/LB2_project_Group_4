@@ -100,6 +100,7 @@ plt.clf()
 #region Distribution SP
 # Distribution of SP plot training set
 df_train['NP'] = df_train['NP'].astype(int)
+df_train['SP'] = pd.to_numeric(df_train['SP'], errors='coerce')
 filtered = df_train[df_train['NP'] == 1].sort_values(by='SP')
 ax = sns.histplot(data=filtered, x='SP', bins=30)
 #sns.histplot(data=filtered, x='SP', bins=df_train['SP'].nunique())
@@ -117,6 +118,7 @@ plt.clf()
 
 # Distribution of SP plot benchmark set
 df_bench['NP'] = df_bench['NP'].astype(int)
+df_train['SP'] = pd.to_numeric(df_train['SP'], errors='coerce')
 filtered = df_bench[df_bench['NP'] == 1].sort_values(by='SP')
 ax = sns.histplot(data=filtered, x='SP', bins=30)
 #sns.histplot(data=filtered, x='SP', bins=df_bench['SP'].nunique())
