@@ -59,6 +59,7 @@ Plots generated using the Seaborn library for dataset characterization and visua
 
 | Folder | File Name | Entries / Dim | Description |
 | :--- | :--- | :--- | :--- |
+| `data_collection/` | `README.md` | — | Folder-specific documentation and detailed file logic |
 | `data_collection/negative/` | `negative.py` | — | Python script for sanity check and negative dataset filtering |
 | `data_collection/negative/` | `output_negative.fasta` | 20975 seqs | FASTA file containing negative protein sequences |
 | `data_collection/negative/` | `output_negative.tsv` | 20975 lines | Raw tabular dataset of negative entries from UniProtKB |
@@ -72,6 +73,7 @@ Plots generated using the Seaborn library for dataset characterization and visua
 
 | Folder | File Name | Entries / Dim | Description |
 | :--- | :--- | :--- | :--- |
+| `data_preparation/` | `README.md` | — | Folder-specific documentation and detailed file logic |
 | `data_preparation/` | `data_managment.sh` | — | Bash script running MMseqs2 clustering, executing the 80/20 train/benchmark split, and partitioning into 5 CV folds |
 | `data_preparation/` | `data_preparation.py` | — | Python script to filter original TSVs by matching representative sequence IDs from the MMseqs2 FASTA output |
 | `data_preparation/output_mmseq/` | `negative_cluster_all_seqs.fasta` | 20975  | Clustered negative sequences in FASTA format |
@@ -103,6 +105,7 @@ Datas of training and benchmaek sets are analysed and plotted. No significant di
 
 | Folder | File Name | Entries / Dim | Description |
 | :--- | :--- | :--- | :--- |
+| `model_training/` | `README.md` | — | Folder-specific documentation and detailed file logic |
 | `model_training/results_cv0/` | `heat_map_0.png` | — | Heatmap visualization of the PSWM for CV fold 0 |
 | `model_training/results_cv0/` | `results0.txt` | — | Text file containing the model matrix, optimal threshold, and F1 score for CV fold 0 |
 | `model_training/results_cv0/` | `roc_curve_0.png` | — | ROC curve plot and AUC score for CV fold 0 |
