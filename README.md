@@ -93,10 +93,22 @@ Plots generated using the Seaborn library for dataset characterization and visua
 | `data_preparation/cv_fold/` | `cv_fold_5.tsv` | 1624 | Cross-validation fold 5 (stratified positive/negative balance) |
 
 ## Dataset Statistics Analysis and Visualization (./data_analysis/)
-Datas of training and benchmaek sets are analysed and plotted. No significant differences between the composition of the two datasets is and should be observed.
+Datas of training and benchmaek sets are analysed and plotted. No significant differences between the composition of the two datasets are and should be observed.
 
 ### Taxonomy composition
 
 <img width="851" height="355" alt="image" src="https://github.com/user-attachments/assets/448ab751-e9a6-4d3b-ba89-bb82666863ea" />
 
 
+
+
+
+
+
+### Model Training (von Heijne's Method)
+* **Extracting the Cleavage Motif**: For all positive sequences in the training folds, a precise 15-residue context window around the cleavage site was isolated. This extraction was implemented via a dedicated function containing an iterative loop to span from position -13 (downstream in the hydrophobic region) up to +2 (upstream in the mature protein).
+* **Building the Weight Matrix (PSWM)**: The position-specific counts for each amino acid within this motif were computed programmatically. To handle unseen residues and avoid log(0) calculations, a pseudocount of 1 was applied. Through nested iteration, these counts were then transformed into a log-odds matrix by comparing them against the empirical SwissProt background composition.
+* **Sequence Scanning (Sliding Window)**: To score new validation sequences, their first 90 N-terminal residues were extracted. An iterative sliding-window algorithm was then applied to scan this region using the 15-residue PSWM, assigning the protein the maximum positional log-odds score detected.
+* **Cross-Validation & Threshold Optimization**: A rigorous 5-fold cross-validation procedure was executed using a main automation loop. Crucially, to avoid data leakage, the classification threshold (θ) was never chosen on the test set. Instead, within each iteration, the Precision-Recall curve was plotted on the validation set, dynamically selecting the specific threshold that maximized the F1-score.
+
+* **Performance Tracking & Final Metrics**: Finally, the model's performance on the unseen test folds was evaluated using standard metrics and ROC curves. The definitive classification threshold was calculated as the average of the optimal thresholds from all five runs, properly accompanied by its standard error (± SE).
