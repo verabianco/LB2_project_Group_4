@@ -1,4 +1,23 @@
-##aggiungere le sequenze al tsv
+#!/home/um43/python3
+
+'''
+This python script adds a column with the sequences to the TSV file.
+
+The function reads positive and negative FASTA files to obtain IDs and strings 
+of the sequences, matches them to the IDs in the TSV file and populates a 'Sequence' column
+ in the file, outputting the uptated version.
+
+Usage: python tsv_seqs.py <file> <fasta> <fasta_neg> <number>
+
+Arguments:
+
+file: path to original TSV
+fasta: path to positive FASTA file
+fasta_neg: path to negative FASTA file
+number: CV fold number
+
+'''
+
 import sys
 from sys import argv
 import pandas as pd

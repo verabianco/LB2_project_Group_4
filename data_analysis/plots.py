@@ -103,6 +103,9 @@ df_train['NP'] = df_train['NP'].astype(int)
 filtered = df_train[df_train['NP'] == 1].sort_values(by='SP')
 ax = sns.histplot(data=filtered, x='SP', bins=30)
 #sns.histplot(data=filtered, x='SP', bins=df_train['SP'].nunique())
+mediana_sp = filtered['SP'].median()
+plt.axvline(x=mediana_sp, color='red', linestyle='--', linewidth=2, label=f'Mediana: {mediana_sp:.2f}')
+plt.legend()
 plt.title('Distribution of SP (Training Set)')
 plt.xlabel('Sequence Length')
 plt.ylabel('Frequency')
@@ -117,6 +120,9 @@ df_bench['NP'] = df_bench['NP'].astype(int)
 filtered = df_bench[df_bench['NP'] == 1].sort_values(by='SP')
 ax = sns.histplot(data=filtered, x='SP', bins=30)
 #sns.histplot(data=filtered, x='SP', bins=df_bench['SP'].nunique())
+mediana_sp = filtered['SP'].median()
+plt.axvline(x=mediana_sp, color='red', linestyle='--', linewidth=2, label=f'Mediana: {mediana_sp:.2f}')
+plt.legend()
 plt.title('Distribution of SP (Benchmark Set)')
 plt.xlabel('Sequence Length')
 plt.ylabel('Frequency')
@@ -196,7 +202,7 @@ for aa in list(dataset_train.keys()):
 for aa in list(dataset_bench.keys()):
     dataset_bench[aa]=dataset_bench[aa]*100/total_bench
 
-print(dataset_bench)
+#print(dataset_bench)
 #region Barplots
 
 #training
@@ -221,8 +227,7 @@ sns.barplot(
     y="value",
     hue="group",
     dodge=True,
-    errorbar=None,
-    gap=0.15
+    ci=None
 )
 
 ax.legend(
@@ -261,8 +266,7 @@ sns.barplot(
     y="value",
     hue="group",
     dodge=True,
-    errorbar=None,
-    gap=0.15
+    ci=None
 )
 
 ax.legend(
