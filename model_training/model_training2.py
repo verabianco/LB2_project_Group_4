@@ -1,27 +1,27 @@
 
-#python model_training2.py /Users/simonaramella/Desktop/Unibo_projects/lab2/data_managment/cv_fold/CV_1.tsv /Users/simonaramella/Desktop/Unibo_projects/lab2/data_managment/cv_fold/CV_2.tsv /Users/simonaramella/Desktop/Unibo_projects/lab2/data_managment/cv_fold/CV_2.tsv /Users/simonaramella/Desktop/Unibo_projects/lab2/data_managment/cv_fold/CV_3.tsv /Users/simonaramella/Desktop/Unibo_projects/lab2/data_managment/cv_fold/CV_4.tsv /Users/simonaramella/Desktop/Unibo_projects/lab2/data_managment/cv_fold/CV_5.tsv
-'''
-ho commentato lo script per riempirlo pian piano. Qua spiegazione di cosa va fatto.
-
-il nostro training set è diviso in 5 fold. la procedura viene ripetuta 5 volte, ogni volta il validation set cambia
-per prima cosa raggruppiamo i 4 fold e calcoliamo il modello.
-il modello non è altro che un sequence profile sulla sequenza di cleavege (quella di 13+2 aa)
-per ogni posizione per ogni amminoacido viene calcolato W. W=log (M/b). 
-M= al conteggio di quell'aa nella posizione scelta diviso la lunghezza della sequenza + 20. 
-b è la probabilità di trovare l'aa, calcolata da swiss prot.
-quindi quando il profilo è calcolato si fa heatmap!
-quando ho il profilo uso il fold lasciato da parte per applicare il profilo nei primi 90 aa della sequenza.
-il profilo scorre sui 90 aa una posizione alla volta e calcola lo score. per ogni sequenza si raccoglie lo score più alto.
-si decide una serie di thrashold score (tipo in lab1 ne avevamo 15, ma di base si possono fare tutti i possibili trashold score)
-per ogni trashold viene calcolata la CM e i relativi evaluation metrics. e quini la roc curve. In base alla roc curve si sceglie il threshold migliore.
-dopo la fine dell'iterazione avremo 5 treshold di cui viene fatta la media (vd slides)
-'''
+#!/home/um43/python3
 
 '''
-Di cosa abbiamo bisogno per iniziare?
-questo file prenderà come input i 5 fold e li divide ogni volta nelle corrette cose
-
+This python script is used for the model training and cross validation of the weight-matrix for signal-peptide detection.
+The script takes as input the 5 fold cv sets.
+CV sets must have this format:
+Ids	Species	Taxonomy	Length	SP	NP	Fold	Sequence
+P81623	Bos taurus	Metazoa	258.0	29	1	fold_1	MAAAIPRAASLSPLFPLLFLLSAPQDSSGLHTKGALPLDTI...
+P28335	Homo sapiens	Metazoa	458.0	32	1	fold_1	MVNLRNAVHSFLVHLIGLLVWQ...
+The script is devided in three parts
+- Functions: 4 function. 
+    One for obtaining the Cleavege site and respective cleavege region from the traingng tsv. 
+    One for the matrix building. 
+    One for obtaining the optimal score from the fragmnt of each sequence in the training set.
+    One for the heatmap construction
+- Training process: 
+    The training process is inserted in a for loop in order to exchange variable names at each iteration and obtain a correct 5-fold cross-validation
+    The functions are opportunly called so that for each cross-validation run are saved a heatmap matrix of the matrix model, a ROC curve and a file with the model matrix, the optimal th and the corresprctive f1 score.
+- Final Output:
+    in the last rows of the script is calculated the selected th as the avarage of the optimal th for each cross validation, 
+    and the standard error SE as the standard deviation devided by the square root of five (number of validation run).
 '''
+
 from sys import argv
 import pandas as pd
 from sklearn.metrics import precision_recall_curve, roc_curve, roc_auc_score
@@ -60,7 +60,6 @@ def get_cleavage_sites(df_positives, seq_column, cleavage_column):
             start_index = cleavage_site - 13
             end_index = cleavage_site + 2
 
-        # Verifica che i bordi della finestra rientrino nella lunghezza della sequenza
             if start_index >= 0 and end_index <= len(protein):
                 fragment = protein[start_index:end_index]
                 CS_list.append(fragment)
@@ -88,10 +87,10 @@ def window(val_df, model_matrix, window=15):
         for seq in val_seqs:#in totale il costo computazionale dovrebbe essere n*k*k
             if seq!='sequenza_non_trovata':
                 final=0
-                for i in range(0,len(seq)-window): #costo computazionale max 76
+                for i in range(0,len(seq)-window):
                     kmer_n=seq[i:window+i]
                     tot=0
-                    for aa, x in zip(kmer_n,range(0,window)): #costo computazionale di 15
+                    for aa, x in zip(kmer_n,range(0,window)):
                         if aa!='U' and aa!='X':
                             value=model_matrix.loc[aa,str(x)]
                             tot+=value
@@ -117,7 +116,6 @@ def calc_pssm(CS_list, num_valid_sequences):
     'L': 0.0925, 'K': 0.0579, 'M': 0.0241, 'F': 0.0387, 'P': 0.0475,
     'S': 0.0667, 'T': 0.0537, 'W': 0.0111, 'Y': 0.0292, 'V': 0.0685}
     aminoacids = list(swissprot_bg.keys())
-    #riempire tabella pandas con i valori di W (row sono gli amminoacidi, column le posizioni da 0 a 14)
     counts = pd.DataFrame(1.0, index=aminoacids, columns=[str(i) for i in range(15)])
     for seq in CS_list:
             for pos, aa in enumerate(seq):
@@ -144,17 +142,9 @@ def heatmap(model_matrix, path, i):
     plt.close()
 
 training1,training2,training3, training4, validation=argv[1], argv[2], argv[3], argv[4], argv[5]
-#test_set=argv[6]
-
-
-
 
 
 #############################################################################################################
-
-
-
-
 
 
 #region TRAINING
@@ -179,7 +169,6 @@ for i in range(0, 5):
     else: raise IndexError('Qua qualcuno ha sbagliato qualcosa!!!!!')
 
     #region Trainingset merging
-    ###Mergere i training, togliendo le sequenze negative: merge e drop se NP=0
     training1_df = pd.read_csv(training1, sep='\t', header=0)
     training2_df = pd.read_csv(training2, sep='\t', header=0)
     training3_df = pd.read_csv(training3, sep='\t', header=0)
