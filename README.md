@@ -59,6 +59,7 @@ Plots generated using the Seaborn library for dataset characterization and visua
 
 | Folder | File Name | Entries / Dim | Description |
 | :--- | :--- | :--- | :--- |
+| `data_collection/` | `README.md` | — | Folder-specific documentation and detailed file logic |
 | `data_collection/negative/` | `negative.py` | — | Python script for sanity check and negative dataset filtering |
 | `data_collection/negative/` | `output_negative.fasta` | 20975 seqs | FASTA file containing negative protein sequences |
 | `data_collection/negative/` | `output_negative.tsv` | 20975 lines | Raw tabular dataset of negative entries from UniProtKB |
@@ -72,6 +73,7 @@ Plots generated using the Seaborn library for dataset characterization and visua
 
 | Folder | File Name | Entries / Dim | Description |
 | :--- | :--- | :--- | :--- |
+| `data_preparation/` | `README.md` | — | Folder-specific documentation and detailed file logic |
 | `data_preparation/` | `data_managment.sh` | — | Bash script running MMseqs2 clustering, executing the 80/20 train/benchmark split, and partitioning into 5 CV folds |
 | `data_preparation/` | `data_preparation.py` | — | Python script to filter original TSVs by matching representative sequence IDs from the MMseqs2 FASTA output |
 | `data_preparation/output_mmseq/` | `negative_cluster_all_seqs.fasta` | 20975  | Clustered negative sequences in FASTA format |
@@ -93,10 +95,44 @@ Plots generated using the Seaborn library for dataset characterization and visua
 | `data_preparation/cv_fold/` | `cv_fold_5.tsv` | 1624 | Cross-validation fold 5 (stratified positive/negative balance) |
 
 ## Dataset Statistics Analysis and Visualization (./data_analysis/)
-Datas of training and benchmaek sets are analysed and plotted. No significant differences between the composition of the two datasets is and should be observed.
+Datas of training and benchmaek sets are analysed and plotted. No significant differences between the composition of the two datasets are and should be observed.
 
 ### Taxonomy composition
 
 <img width="851" height="355" alt="image" src="https://github.com/user-attachments/assets/448ab751-e9a6-4d3b-ba89-bb82666863ea" />
 
+### Model Training (von Heijne's Method) (`model_training/`)
 
+| Folder | File Name | Entries / Dim | Description |
+| :--- | :--- | :--- | :--- |
+| `model_training/` | `README.md` | — | Folder-specific documentation and detailed file logic |
+| `model_training/results_cv0/` | `heat_map_0.png` | — | Heatmap visualization of the PSWM for CV fold 0 |
+| `model_training/results_cv0/` | `results0.txt` | — | Text file containing the model matrix, optimal threshold, and F1 score for CV fold 0 |
+| `model_training/results_cv0/` | `roc_curve_0.png` | — | ROC curve plot and AUC score for CV fold 0 |
+| `model_training/results_cv1/` | `heat_map_1.png` | — | Heatmap visualization of the PSWM for CV fold 1 |
+| `model_training/results_cv1/` | `results1.txt` | — | Text file containing the model matrix, optimal threshold, and F1 score for CV fold 1 |
+| `model_training/results_cv1/` | `roc_curve_1.png` | — | ROC curve plot and AUC score for CV fold 1 |
+| `model_training/results_cv2/` | `heat_map_2.png` | — | Heatmap visualization of the PSWM for CV fold 2 |
+| `model_training/results_cv2/` | `results2.txt` | — | Text file containing the model matrix, optimal threshold, and F1 score for CV fold 2 |
+| `model_training/results_cv2/` | `roc_curve_2.png` | — | ROC curve plot and AUC score for CV fold 2 |
+| `model_training/results_cv3/` | `heat_map_3.png` | — | Heatmap visualization of the PSWM for CV fold 3 |
+| `model_training/results_cv3/` | `results3.txt` | — | Text file containing the model matrix, optimal threshold, and F1 score for CV fold 3 |
+| `model_training/results_cv3/` | `roc_curve_3.png` | — | ROC curve plot and AUC score for CV fold 3 |
+| `model_training/results_cv4/` | `heat_map_4.png` | — | Heatmap visualization of the PSWM for CV fold 4 |
+| `model_training/results_cv4/` | `results4.txt` | — | Text file containing the model matrix, optimal threshold, and F1 score for CV fold 4 |
+| `model_training/results_cv4/` | `roc_curve_4.png` | — | ROC curve plot and AUC score for CV fold 4 |
+| `model_training/` | `model_training.py` | — | Python script for the PSWM training, sliding window, and 5-fold cross-validation |
+| `model_training/` | `results.txt` | — | Text file containing the definitive classification threshold and final standard error (SE) |
+
+
+
+
+
+
+### Model Training (von Heijne's Method)
+* **Extracting the Cleavage Motif**: For all positive sequences in the training folds, a precise 15-residue context window around the cleavage site was isolated. This extraction was implemented via a dedicated function containing an iterative loop to span from position -13 (downstream in the hydrophobic region) up to +2 (upstream in the mature protein).
+* **Building the Weight Matrix (PSWM)**: The position-specific counts for each amino acid within this motif were computed programmatically. To handle unseen residues and avoid log(0) calculations, a pseudocount of 1 was applied. Through nested iteration, these counts were then transformed into a log-odds matrix by comparing them against the empirical SwissProt background composition.
+* **Sequence Scanning (Sliding Window)**: To score new validation sequences, their first 90 N-terminal residues were extracted. An iterative sliding-window algorithm was then applied to scan this region using the 15-residue PSWM, assigning the protein the maximum positional log-odds score detected.
+* **Cross-Validation & Threshold Optimization**: A rigorous 5-fold cross-validation procedure was executed using a main automation loop. Crucially, to avoid data leakage, the classification threshold (θ) was never chosen on the test set. Instead, within each iteration, the Precision-Recall curve was plotted on the validation set, dynamically selecting the specific threshold that maximized the F1-score.
+
+* **Performance Tracking & Final Metrics**: Finally, the model's performance on the unseen test folds was evaluated using standard metrics and ROC curves. The definitive classification threshold was calculated as the average of the optimal thresholds from all five runs, properly accompanied by its standard error (± SE).
