@@ -95,7 +95,7 @@ Plots generated using the Seaborn library for dataset characterization and visua
 | `data_preparation/cv_fold/` | `cv_fold_5.tsv` | 1624 | Cross-validation fold 5 (stratified positive/negative balance) |
 
 ## Dataset Statistics Analysis and Visualization (./data_analysis/)
-Datas of training and benchmaek sets are analysed and plotted. No significant differences between the composition of the two datasets are and should be observed.
+Data of training and benchmark sets are analysed and plotted. No significant differences between the composition of the two datasets are and should be observed.
 
 ### Taxonomy composition
 
