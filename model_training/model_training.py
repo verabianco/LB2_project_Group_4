@@ -1,4 +1,3 @@
-
 #!/home/um43/python3
 
 '''
@@ -22,9 +21,11 @@ The script is devided in three parts
     and the standard error SE as the standard deviation devided by the square root of five (number of validation run).
 '''
 
+#import pakages and set theme for graphs
+
 from sys import argv
 import pandas as pd
-from sklearn.metrics import precision_recall_curve, roc_curve, roc_auc_score
+from sklearn.metrics import precision_recall_curve, roc_curve, roc_auc_score, matthews_corrcoef 
 import numpy as np
 import math
 import matplotlib.pyplot as plt
@@ -65,32 +66,31 @@ def get_cleavage_sites(df_positives, seq_column, cleavage_column):
                 CS_list.append(fragment)
 
         num_valid_sequences = len(CS_list)
-
         return CS_list, num_valid_sequences
+
 #endregion
 #region Window function
+
 def window(val_df, model_matrix, window=15):
         val_seqs=[]
         unkown=[]
         for seq in list(val_df.Sequence):
             if isinstance(seq, str):
                 if len(seq)<=90:
-                    val_seqs.append(seq)
-                    
+                    val_seqs.append(seq)                
                 else:
                     val_seqs.append(seq[:90])
             else:
                 val_seqs.append('sequenza_non_trovata')
-
                 unkown.append(seq)
         scores=[]
-        for seq in val_seqs:#in totale il costo computazionale dovrebbe essere n*k*k
+        for seq in val_seqs:
             if seq!='sequenza_non_trovata':
                 final=0
-                for i in range(0,len(seq)-window):
+                for i in range(0,len(seq)-window): 
                     kmer_n=seq[i:window+i]
                     tot=0
-                    for aa, x in zip(kmer_n,range(0,window)):
+                    for aa, x in zip(kmer_n,range(0,window)): 
                         if aa!='U' and aa!='X':
                             value=model_matrix.loc[aa,str(x)]
                             tot+=value
@@ -109,6 +109,7 @@ def window(val_df, model_matrix, window=15):
 
 #endregion
 #region function calc pssm
+
 def calc_pssm(CS_list, num_valid_sequences):
     swissprot_bg = {
     'A': 0.0826, 'R': 0.553, 'N': 0.0406, 'D': 0.0546, 'C': 0.0139,
@@ -144,31 +145,30 @@ def heatmap(model_matrix, path, i):
 training1,training2,training3, training4, validation=argv[1], argv[2], argv[3], argv[4], argv[5]
 
 
-#############################################################################################################
-
-
 #region TRAINING
 #endregion
 th=[]
+F1=[]
+SEN=[]
+ACC=[]
+PPV=[]
+MCC=[]
 for i in range(0, 5):
     print(f'\n\n\nCROSS VALIDATION RUN N {i}')
     if i==0:
         training1,training2,training3, training4, validation =argv[1], argv[2], argv[3], argv[4], argv[5]
     elif i==1:
         validation, training1,training2,training3, training4 =argv[1], argv[2], argv[3], argv[4], argv[5]
-
     elif i==2:
         training1,validation,training2,training3, training4 =argv[1], argv[2], argv[3], argv[4], argv[5]
-
     elif i==3:
         training1,training2,validation,training3, training4 =argv[1], argv[2], argv[3], argv[4], argv[5]
-
     elif i==4:
         training1,training2,training3, validation, training4 =argv[1], argv[2], argv[3], argv[4], argv[5]
-
-    else: raise IndexError('Qua qualcuno ha sbagliato qualcosa!!!!!')
+    else: raise IndexError('what happened')
 
     #region Trainingset merging
+    ###Mergere i training, togliendo le sequenze negative: merge e drop se NP=0
     training1_df = pd.read_csv(training1, sep='\t', header=0)
     training2_df = pd.read_csv(training2, sep='\t', header=0)
     training3_df = pd.read_csv(training3, sep='\t', header=0)
@@ -186,10 +186,9 @@ for i in range(0, 5):
     #region Model
     #SIGNAL PEPTIDE (-13,+2) estraction 
     CS_list, num_valid_sequences=get_cleavage_sites(training_positive, 'Sequence', 'SP')
-    
     #MODEL
-    
     model_matrix=calc_pssm(CS_list, num_valid_sequences)
+    #save important information in a file
     with open(f'./results_cv{i}/results{i}.txt', 'w') as file:
         file.write(f'## CROSS VALIDATION RUN {i} model matrix and optimal TH\n')
         file.write('aas     -13             -12              -11             -10             -9             -8             -7              -6             -5              -4              -3            -2             -1              1            2\n')
@@ -198,39 +197,49 @@ for i in range(0, 5):
              for x in range(len(row)):
                 linea+=str(row[x])+'\t'
              file.write(linea+'\n')
-
-
+    #heatmap
     heatmap(model_matrix, f'./results_cv{i}/', i)
     #endregion
     
     
     #region Validation
-    
     val_df=pd.read_csv(validation, sep='\t', header=0)
     val_df=val_df[val_df['NP'].isin(['0','1', 1, 0])]
     val_df['NP']=[int(x) for x in list(val_df.NP)]
 
     val_df=window(val_df, model_matrix)
-    
     #endregion
     
     #region Evaluation metrics
-
     val_df=val_df[val_df.Scores!='-']
     precision, recall, thresholds = precision_recall_curve(list(val_df.NP), list(val_df.Scores))
     f1 = (2 * precision * recall) / (precision + recall)
     optimal_threshold = thresholds[np.argmax(f1)]
-    print(f'The optimal th for the cross validation run number {i} is {optimal_threshold}, for a f1 of {np.argmax(f1)}')
-    with open(f'./results_cv{i}/results{i}.txt', 'a') as file:
-         file.write('\n\n')
-         file.write(f'TH: {optimal_threshold} \nF1: {np.argmax(f1)}')
+    y_pred=[]
+    for d in list(val_df.Scores):
+         if d>= optimal_threshold:
+              y_pred.append(1)
+         else: y_pred.append(0)
+    mcc=matthews_corrcoef(list(val_df.NP), y_pred)
+    print(f'The optimal th for the cross validation run number {i} is {optimal_threshold}, for a f1 of {np.argmax(f1)*0.001}')
     th.append(optimal_threshold)
+    F1.append(np.argmax(f1)*0.001)
+    SEN.append(recall[np.argmax(f1)])
+    PPV.append(precision[np.argmax(f1)])
+    MCC.append(mcc)
+
+
     #endregion
 
     #region roc
     #parameters for the roc curve
     fpr, tpr, thresh =roc_curve(list(val_df.NP), list(val_df.Scores))
     auc_score=roc_auc_score(list(val_df.NP), list(val_df.Scores))
+
+    with open(f'./results_cv{i}/results{i}.txt', 'a') as file:
+             file.write('\n\n')
+             file.write(f'#metrics:\n#TH: {optimal_threshold} \n#F1: {np.argmax(f1)*0.001}\n#SEN: {recall[np.argmax(f1)]}\n#PPV: {precision[np.argmax(f1)]}\n#MCC: {mcc}\n#ACC: {auc_score}')
+        
     #roc curve plot
     sns.set_theme(style="darkgrid")
     plt.figure()
@@ -242,16 +251,34 @@ for i in range(0, 5):
     plt.legend(loc="lower right")
     plt.savefig(f"./results_cv{i}/roc_curve_{i}.png")
     plt.close()
+    ACC.append(auc_score)
     #enddregion
-    
+
+#region FINAL OUTPUT
 final_th=sum(th)/len(th)
-std=np.std(th)
-SE=std/math.sqrt(5)
+SE_th=np.std(th)/math.sqrt(5)
 
-with open('results.txt', 'w') as file:
-     file.write('TH: '+str(final_th)+'\n')
-     file.write('SE: '+str(SE)+'\n')
+th.append(final_th)
+th.append(SE_th)
 
+F1.append(sum(F1)/len(F1))
+F1.append(np.std(F1)/math.sqrt(5))
 
-    
-print(f'The best th is {final_th}, with a standard error of {SE}')
+ACC.append(sum(ACC)/len(ACC))
+ACC.append(np.std(ACC)/math.sqrt(5))
+
+SEN.append(sum(SEN)/len(SEN))
+SEN.append(np.std(SEN)/math.sqrt(5))
+
+PPV.append(sum(PPV)/len(PPV))
+PPV.append(np.std(PPV)/math.sqrt(5))
+
+MCC.append(sum(MCC)/len(MCC))
+MCC.append(np.std(MCC)/math.sqrt(5))
+
+final_table=pd.DataFrame({'': ['0','1','2','3','4','Mean', 'SE'], 'ACC':ACC, 'SEN':SEN, 'PPV':PPV, 'f1':F1, 'MCC':MCC, 'TH':th})
+print(final_table)
+final_table.to_csv('results.tsv', sep="\t", index=False)
+
+print(f'The best th is {final_th}, with a standard error of {SE_th}')
+#endregion
