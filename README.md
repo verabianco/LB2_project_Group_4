@@ -94,13 +94,6 @@ Plots generated using the Seaborn library for dataset characterization and visua
 | `data_preparation/cv_fold/` | `cv_fold_4.tsv` | 1625 | Cross-validation fold 4 (stratified positive/negative balance) |
 | `data_preparation/cv_fold/` | `cv_fold_5.tsv` | 1624 | Cross-validation fold 5 (stratified positive/negative balance) |
 
-## Dataset Statistics Analysis and Visualization (./data_analysis/)
-Data of training and benchmark sets are analysed and plotted. No significant differences between the composition of the two datasets are and should be observed.
-
-### Taxonomy composition
-
-<img width="851" height="355" alt="image" src="https://github.com/user-attachments/assets/448ab751-e9a6-4d3b-ba89-bb82666863ea" />
-
 ### Model Training (von Heijne's Method) (`model_training/`)
 
 | Folder | File Name | Entries / Dim | Description |
