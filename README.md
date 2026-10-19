@@ -20,39 +20,6 @@ The project is structured according to the following workflow:
 
 ---
 
-## Detailed Pipeline
-
-### Data Retrieval (UniProtKB)
-Positive and negative eukaryotic protein datasets were retrieved from UniProtKB using defined query parameters:
-
-* **General Criteria (Both Datasets):** Reviewed entries (Swiss-Prot), documented protein evidence, eukaryotic organisms only, no sequence fragments, and defined sequence length.
-* **Positive Dataset (Signal Peptide):** Experimentally confirmed signal peptide evidence, known cleavage site, and SP length strictly greater than 13 amino acids.
-* **Negative Dataset (Non-SP):** No signal peptide annotation (any evidence level) and experimental evidence confirming localization to non-secretory cellular compartments.
-
-A dedicated sanity-check script verifies that all downloaded records strictly adhere to these criteria.
-
-### Redundancy Reduction and Dataset Partitioning
-To eliminate homology bias and prepare data for supervised learning:
-
-+ **Clustering (MMseqs2):** Positive and negative sets were clustered independently using connected-component clustering:
-   - Sequence identity threshold: 30%
-   - Sequence coverage threshold: 40% (coverage mode: both sequences)
-   - Selection of one representative sequence per cluster
-+ **Representative Mapping:** Rebuilt non-redundant tabular datasets containing exclusively representative sequences.
-+ **Train / Benchmark Split:** A stratified random split allocated 80% of positive and negative representatives to the training set and 20% to the independent benchmark set.
-+ **5-Fold Cross-Validation:** The 80% training set was split into 5 stratified subsets (folds), preserving the positive/negative ratio and recording the fold assignment for each sequence.
-
-### Dataset Statistics and Visualization
-Statistical analyses performed on the training and benchmark sets to evaluate and compare their overall composition.
-
-Plots generated using the Seaborn library for dataset characterization and visualization (benchmark and training sets):   
-- Signal peptide (SP) length distribution   
-- Protein length distribution (positive vs. negative)   
-- Comparative amino acid composition of SPs vs. background   
-- Taxonomic classification (kingdom and species level)   
-- Sequence logos of SP cleavage sites (generated using weblogo.berkeley.edu)  
----
-
 ## Data Files Legend
 
 ### Data Collection (`data_collection/`)
