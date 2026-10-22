@@ -1,0 +1,44 @@
+composizione aa iniziale
+polarità: max
+avarage
+idrofobicità : max
+avarage
+picco idrofobicità
+charge (carica netta media): max
+charge: avarge
+volume e ingombro sterico --> bulkness da database aaindex max
+avarage
+structure propensity: alpha helix (di questa abbiamo anhe max e min): max
+avarage
+min
+structure propensity: beta sheets parallel max
+avarege
+min 
+structure propensity: beta sheets anti-parallel max
+avarage
+min
+beta-turn max
+avarage
+min
+transmembrane tendency max
+avarage
+ motivo del sito di taglio: frequenza piccoli aa nel sito di taglio 15-25 : frequenza A
+ frequenza S
+ frequenza T
+ frequenza G
+mw: 
+flessibilità media
+refractivity MAX 
+avarage
+ph retantion avarge
+recogniction factors avarage
+percentage buried residues max
+avarage
+percentage accesible residues max 
+avarage
+ratio hetero/end sutes max 
+avarage
+avarage area buried 
+coil max
+avarage
+Gruped Dipeptide Composition GDTP (*25)
