@@ -70,11 +70,12 @@ rm pos_fold_* neg_fold_*
 
 #5
 #add the sequences 
-python3 tsv_seqs.py ./cv_fold/cv_fold_1.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta  1
-python3 tsv_seqs.py ./cv_fold/cv_fold_2.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta 2
-python3 tsv_seqs.py ./cv_fold/cv_fold_3.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta 3
-python3 tsv_seqs.py ./cv_fold/cv_fold_4.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta 4
-python3 tsv_seqs.py ./cv_fold/cv_fold_5.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta 5
+python3 tsv_seqs.py ./cv_fold/cv_fold_1.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta  ./cv_fold/CV_1.tsv
+python3 tsv_seqs.py ./cv_fold/cv_fold_2.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta ./cv_fold/CV_2.tsv
+python3 tsv_seqs.py ./cv_fold/cv_fold_3.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta ./cv_fold/CV_3.tsv
+python3 tsv_seqs.py ./cv_fold/cv_fold_4.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta ./cv_fold/CV_4.tsv
+python3 tsv_seqs.py ./cv_fold/cv_fold_5.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta ./cv_fold/CV_5.tsv
+python3 tsv_seqs.py ./sets/benchmark.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta ./cv_fold/test_ben.tsv
 
 rm ./cv_fold/cv_*
 
