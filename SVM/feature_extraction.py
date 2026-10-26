@@ -1,5 +1,9 @@
 #!/home/um43/python3
 
+'''
+This script contains 4 function that will be used for the feature extraction for the SVM method training and testing.
+ '''
+
 import numpy as np
 import matplotlib.pyplot as plt
 from sys import argv
@@ -178,16 +182,4 @@ def variance_filter(df_output, var_threshold=0.0):
     print(f"Variance filter (threshold={var_threshold}): dropped {dropped_count or '0'} features.")
     return df_output[kept_features], kept_features
 
-if __name__=='__main__':
-    df=argv[1]
-    cv=pd.read_csv(df, sep='\t', header=0)
-    file_aaindex=argv[2]
-    features=feature_extraction(cv, file_aaindex, n=40, median=22)
-    
-    features = features.set_index("Ids")
-    features.index = features.index.map(lambda x: x[0] if isinstance(x, tuple) else x)
 
-    print(features.head())
-    features_var, kept_var_names = variance_filter(features, var_threshold=0.1)
-    features_corr, kept_corr_names = correlation_filter(features_var, corr_threshold=0.90)
-    print(features_corr.head())
