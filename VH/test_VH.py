@@ -19,7 +19,7 @@ import math
 import matplotlib.pyplot as plt
 import seaborn as sns
 import functions_VH as fun
-from FP_FN import cm_names
+
 sns.set_theme(
     context='talk',
     style='darkgrid',
@@ -59,19 +59,10 @@ def test_VH(cv1,cv2,cv3,cv4,cv5, benchmark, results):
     TH=results.loc[results.iloc[:, 0] == 'Mean', 'TH'].values[0]
     pred=[1 if x>=TH else 0 for x in scores]
     
-    tn , tp, fn, fp= fun.cm_names(pred, bench_labels, ids)
-    with open('./output_testing/results_VH.txt', 'w') as f:
-        f.write(f"TN: {len(tn)}\n")
-        f.write(f"TP: {len(tp)}\n")
-        f.write(f"FN: {len(fn)}\n")
-        f.write(f"FP: {len(fp)}\n")
-        f.write(f"TH: {TH}\n")
+    cm_df= fun.cm_names(pred, bench_labels, ids)
 
-    print (f"TN: {len(tn)}\n")
-    print (f"TP: {len(tp)}\n")
-    print (f"FN: {len(fn)}\n")  
-    print (f"FP: {len(fp)}\n")
-    print (f"TH: {TH}\n") 
+    cm_df.to_csv('./output_testing/cm_names.tsv', sep="\t", index=False)
+    print(cm_df)
 
     heatmap_cv=fun.heatmap(model_matrix_cv, './output_testing/' , 'cv')
 
@@ -82,4 +73,4 @@ def test_VH(cv1,cv2,cv3,cv4,cv5, benchmark, results):
 
 if __name__=='__main__':
     cv1,cv2,cv3,cv4,cv5,benchmark, results= argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7]
-    test_VH(cv1,cv2,cv3,cv4,cv5, benchmark, results,)
+    test_VH(cv1,cv2,cv3,cv4,cv5, benchmark, results)

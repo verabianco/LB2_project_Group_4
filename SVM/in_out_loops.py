@@ -117,7 +117,7 @@ def in_out_loop(cv1,cv2,cv3,cv4,cv5, filepath):
         max_mcc=max(list(mcc.keys()))
         best_hp=mcc[max_mcc]
         best_inn, best_k, best_C, best_g= best_hp[0], best_hp[1], best_hp[2], best_hp[3]
-        HP[out]=[best_inn, best_k, best_C, best_g]
+        HP[out]=[best_k, best_C, best_g]
         print(best_inn, best_k, best_C, best_g)
         #build and filter the testing 
         training_merged_out = pd.concat([train1, train2, train3, train4], ignore_index=True)
@@ -189,16 +189,23 @@ def in_out_loop(cv1,cv2,cv3,cv4,cv5, filepath):
     parameters['SE']=SE
     print(parameters)
 
-    df_hp=pd.DataFrame.from_dict(HP, orient='index', columns=['Run 0', 'Run 1', 'Run 2', 'Run 3', 'Run 4'])
-    df_hp.to_csv('./output/hyperparameters.tsv', sep="\t", index=False)
-    
+    #save hyperparameters for outer run
+    df_hp = pd.DataFrame.from_dict(HP, orient='index', columns=['k','C','gamma'])
+    df_hp.index = ['Run 0', 'Run 1', 'Run 2', 'Run 3', 'Run 4']
+
+    df_hp_to_save = df_hp.reset_index()
+    df_hp_to_save = df_hp_to_save.rename(columns={'index': 'Fold/Stats'})
+    df_hp_to_save.to_csv('./output_training/hyperparameters.tsv', sep="\t", index=False)
+    print(df_hp)
+
+    #save metric for outer run
     metric_names = ['MCC', 'PPV', 'SEN', 'Accuracy', 'F1']
     df_par = pd.DataFrame.from_dict(parameters, orient='index', columns=metric_names)
     df_par.index = ['Run 0', 'Run 1', 'Run 2', 'Run 3', 'Run 4', 'Mean', 'SE']    
     print("\nFinal Results for Nested Cross-Validation:")
     df_par_to_save = df_par.reset_index()
     df_par_to_save = df_par_to_save.rename(columns={'index': 'Fold/Stats'})    
-    df_par_to_save.to_csv('./output/outer_metrics_final.tsv', sep="\t", index=False)
+    df_par_to_save.to_csv('./output_training/outer_metrics_final.tsv', sep="\t", index=False)
     print(df_par)
     print('END NESTED VALIDATION')
 

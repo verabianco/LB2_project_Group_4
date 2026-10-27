@@ -183,3 +183,23 @@ def variance_filter(df_output, var_threshold=0.0):
     return df_output[kept_features], kept_features
 
 
+def cm_names(list_pred, list_act, names):
+    dizio={}
+    tn,tp,fp,fn=[],[],[],[]
+    for x in range(len(list_act)):
+        if list_pred[x]==0 and list_act[x]==0:
+            tn.append(names[x])
+        if list_pred[x]==1 and list_act[x]==1:
+            tp.append(names[x])
+        if list_pred[x]==1 and list_act[x]==0:
+            fp.append(names[x])
+        if list_pred[x]==0 and list_act[x]==1:
+            fn.append(names[x])
+    dizio['tn']=tn
+    dizio['tp']=tp
+    dizio['fp']=fp
+    dizio['fn']=fn
+    dizio = pd.DataFrame.from_dict(dizio, orient='index').T
+
+    
+    return dizio

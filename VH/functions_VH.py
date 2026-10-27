@@ -1,5 +1,5 @@
 #!/home/um43/python3
-y
+
 
 '''in this file you can find the functions to test the VH model'''
 from sys import argv
@@ -126,18 +126,22 @@ training1,training2,training3, training4, validation=argv[1], argv[2], argv[3], 
 
 
 def cm_names(list_pred, list_act, names):
-    tn=[]
-    tp=[]
-    fn=[]
-    fp=[]
+    dizio={}
+    tn,tp,fp,fn=[],[],[],[]
     for x in range(len(list_act)):
         if list_pred[x]==0 and list_act[x]==0:
-            tn.append(x)
+            tn.append(names[x])
         if list_pred[x]==1 and list_act[x]==1:
-            tp.append(x)
+            tp.append(names[x])
         if list_pred[x]==1 and list_act[x]==0:
-            fp.append(x)
+            fp.append(names[x])
         if list_pred[x]==0 and list_act[x]==1:
-            fn.append(x)
-    return tn , tp, fn, fp
+            fn.append(names[x])
+    dizio['tn']=tn
+    dizio['tp']=tp
+    dizio['fp']=fp
+    dizio['fn']=fn
+    dizio = pd.DataFrame.from_dict(dizio, orient='index').T
 
+    
+    return dizio

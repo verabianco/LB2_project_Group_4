@@ -1,0 +1,5 @@
+MCC      : 0.8788
+Precision: 0.9104
+Recall   : 0.8733
+Accuracy : 0.9769
+F1 Score : 0.8915
