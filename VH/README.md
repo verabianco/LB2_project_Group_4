@@ -1,71 +1,38 @@
-### Model Training (von Heijne's Method)
-This module implements the classic Gunnar von Heijne method (1986) to identify eukaryotic signal peptides and predict their cleavage sites using a Position-Specific Weight Matrix. The pipeline is organized into three main components:
-- core scoring functions (`functions_VH.py`)
-- 5-fold cross-validation engine (`training_VH.py`)
-- final evaluation on a benchmark dataset (`test_VH.py`).
-### 1. Cleavage Motif Extraction (function`get_cleavage_sites`)
-For sequences with an annotated signal peptide (`NP == 1`), a 15-residue asymmetric window is extracted around the cleavage boundary:
-- **Relative Coordinates**: From **-13** (upstream in the hydrophobic core) to **+2** (downstream in the mature protein), where the peptide bond cleavage occurs between positions **-1** and **+1**.
-- **Indexing & Filtering**: Given the annotated cleavage site position $C$, the window span is [C - 13, C + 2). Any sequence where the window boundaries fall outside the physical length (C - 13 < 0 or C + 2 > L) is discarded to preserve alignment integrity.
-- **Structural**:
-  - Positions **-13 to -4**: Encompass the core hydrophobic h-region that inserts into the translocon.
-  - Positions **-3 and -1**: Encode the (-3, -1)-rule (predominantly small, uncharged residues such as Ala, Gly, or Ser required for signal peptidase recognition).
-  - Positions **+1 to +2**: Capture the N-terminal boundary preferences of the mature chain.
-  
-### 2. Matrix Construction & Scoring (`calc_pssm`)
-Using the aligned 15-mer positive motifs, a 20x15 log-odds matrix is built[cite: 3]:
-1. **Pseudocount Smoothing**: To handle unobserved amino acids and avoid zero-division or log(0) errors, Laplace add-1 smoothing is applied across all 20 amino acids[cite: 3]:
-   
-   Probability = (Count(aa, pos) + 1) / (N_valid_sequences + 20)[cite: 3]
+## Model Training (von Heijne's Method)
+This module implements Gunnar von Heijne's 1986 method to detect eukaryotic signal peptides and predict their cleavage sites using a Position-Specific Weight Matrix (PSWM). The workflow is divided into three scripts: `functions_VH.py` for core matrix generation and scoring routines, `training_VH.py` for 5-fold cross-validation and threshold optimization, and `test_VH.py` for final evaluation on an independent benchmark dataset.
+### Methodology & Pipeline Overview
+#### 1. Cleavage Motif Extraction (`get_cleavage_sites`)
+For every sequence annotated with a verified signal peptide (where NP equals 1), the extraction routine isolates an asymmetric 15-residue window around the cleavage boundary. This window spans from position -13 in the upstream hydrophobic segment to +2 in the downstream mature peptide, with the actual cleavage occurring between positions -1 and +1. 
+Given an annotated cleavage index C, the sequence fragment is extracted using the coordinate slice from index C - 13 to C + 2. If this window extends past either terminus of the protein chain, the sequence is excluded to ensure that all aligned motifs have a consistent length. Biologically, this captures the hydrophobic core region (positions -13 through -4) responsible for translocon insertion, the classic (-3, -1) motif of small uncharged residues required by signal peptidase, and the first two amino acids of the mature protein (+1 and +2).
+#### 2. Weight Matrix Construction (`calc_pssm`)
+The extracted 15-mer positive motifs are converted into a 20x15 log-odds position-specific scoring matrix. 
+To account for unobserved amino acids at specific positions and prevent math domain errors during log transformation, Laplace add-1 smoothing is applied across all positions and residues:
+Probability = (Count(aa, pos) + 1) / (N_valid_sequences + 20)
+These probabilities are then converted to log-odds scores by comparing them against SwissProt empirical background amino acid frequencies:
+Weight(aa, pos) = log2(Probability / bg(aa))
+A positive weight reflects an enrichment of that amino acid at that specific position compared to natural abundance, while a negative weight penalizes disfavored residues.
+#### 3. Sequence Scoring (`window`)
+Signal peptides occur exclusively at the N-terminus, so scoring full-length sequences adds unnecessary computation and increases false positives caused by internal hydrophobic transmembrane segments.
+The scoring routine restricts the search space to the first 90 N-terminal amino acids, evaluating the full length only if the chain is shorter than 90 residues. A 15-residue window moves along this slice one residue at a time, calculating local scores by summing the corresponding weights from the matrix. Ambiguous characters such as 'U' and 'X' contribute 0 to the sum. 
+The overall score assigned to the protein corresponds to the highest local score found along that 90-residue region:
+Score(protein) = max(local_scores)
+#### 4. Cross-Validation & Decision Threshold (`training_VH.py`)
+To prevent data leakage and evaluate model stability, the training pipeline runs a 5-fold cross-validation loop. 
+In each of the five iterations, four folds are merged to construct the weight matrix using positive entries only (NP equals 1). The fifth fold is kept aside as the validation set, containing both positive and negative sequences. 
+The validation proteins are scored using the sliding window, and an optimal decision cutoff (TH) is determined by building a Precision-Recall curve and selecting the threshold that maximizes the F1 score:
+F1 = (2 * Precision * Recall) / (Precision + Recall)
+For each fold, the routine logs ROC curves, AUC scores, Matthews Correlation Coefficients (MCC), sensitivity, precision, and saves a heatmap image of the matrix. Once all five runs finish, the script computes the final operational threshold as the mean of the five individual thresholds, along with its standard error:
+SE = standard_deviation / sqrt(5)
+All fold-level metrics and aggregated summaries are exported to `output_training/results.tsv`.
+#### 5. Benchmark Evaluation (`test_VH.py`)
+To assess model generalization on unseen data, the testing script merges all five cross-validation folds to build a single reference matrix from all available training positives. 
+The external benchmark dataset is then scanned across its first 90 residues. Proteins with a score greater than or equal to the mean threshold determined during cross-validation are classified as positive, while all others are classified as negative. Predictions are mapped to True Positives, True Negatives, False Positives, and False Negatives, and their accession IDs are saved to `output_testing/cm_names.tsv` for downstream analysis.
 
-2. **Log-Odds Weighting**: Observed probabilities are compared against empirical SwissProt background frequencies (bg)[cite: 3]:
-   
-   Weight(aa, pos) = log2(Probability / bg(aa))[cite: 3]
-
-   A positive weight indicates residue preference over natural occurrence, whereas negative values penalize disfavored residues[cite: 3].
-
-### 3. Sequence Scanning (`window`)
-Because signal peptides reside at the N-terminus, scanning the full sequence introduces computational overhead and false positives from internal hydrophobic segments[cite: 3]:
-- **Sequence Truncation**: Only the first 90 N-terminal residues are evaluated[cite: 3]. For proteins shorter than 90 residues, the entire sequence is considered[cite: 3].
-- **Sliding Window**: A 15-residue window slides along the sequence from index 0 to length - 15[cite: 3].
-- **Positional Scoring**: For each 15-mer, the score is calculated by summing weights corresponding to the observed amino acids[cite: 3]. Ambiguous characters ('U', 'X') contribute 0 to the sum[cite: 3].
-- **Sequence Score**: The overall protein score is defined as the maximum score detected across all scanned windows[cite: 3]:
-   
-   Score(protein) = max(local_scores)[cite: 3]
-
-### 4. Cross-Validation & Threshold Optimization (`training_VH.py`)
-To prevent data leakage and evaluate generalizability, a 5-fold cross-validation scheme is executed:
-- **Data Splitting**: Across 5 iterations, 4 folds are merged to construct the PSWM using only positive samples (NP == 1), while the remaining fold serves as the validation set containing both positives and negatives[cite: 1].
-- **Threshold Tuning**:
-  - The validation fold is scanned and scored[cite: 1].
-  - A Precision-Recall curve is constructed using true labels and sequence scores[cite: 1].
-  - The optimal classification threshold (TH) is chosen by maximizing the F1 score:
-    
-    F1 = (2 * Precision * Recall) / (Precision + Recall)[cite: 1]
-
-- **Metrics Tracked**: For each fold, ROC curves, AUC, Matthews Correlation Coefficient (MCC), Sensitivity (Recall), and PPV (Precision) are logged[cite: 1]. A heatmap of the model matrix is also generated for each run[cite: 1].
-- **Aggregated Results**: The final operational threshold is calculated as the mean of optimal thresholds across all 5 folds, reported alongside its Standard Error:
-  
-  SE = standard_deviation / sqrt(5)[cite: 1]
-
-  Mean values and standard errors for all metrics are summarized in `output_training/results.tsv`[cite: 1].
-
-### 5. Benchmark Evaluation (`test_VH.py`)
-To assess out-of-sample performance on an independent benchmark set:
-1. All 5 cross-validation folds are merged to build a unified reference PSWM from all available positive samples[cite: 2].
-2. The benchmark set is scanned over its first 90 residues using this matrix[cite: 2, 3].
-3. Predictions are classified as positive if Score >= Mean_TH, and negative otherwise[cite: 2].
-4. Predictions are mapped into True Positives (TP), True Negatives (TN), False Positives (FP), and False Negatives (FN), saving protein IDs into `cm_names.tsv` for detailed error analysis[cite: 2, 3].
-
----
-
-## Usage
-
-### Prerequisites
+### Usage
+#### Prerequisites
 - Python 3.x
 - numpy, pandas, scikit-learn, matplotlib, seaborn
-
-### Project Structure (relevant paths)
+#### Project Structure (relevant paths)
 ```text
 LB2_project_Group_4/
 ├── data_prep/
@@ -80,15 +47,11 @@ LB2_project_Group_4/
     ├── training_VH.py
     └── test_VH.py
 ```
-
-### Running 5-Fold Cross-Validation
+#### Running 5-Fold Cross-Validation
 The script `training_VH.py` takes the 5 fold files as positional arguments via `sys.argv`. In each iteration, four folds are merged to train the model matrix while the remaining fold is held out for validation and threshold optimization.
-
 Navigate to the `VH` directory and run:
-
 ```bash
 cd LB2_project_Group_4/VH
-
 python training_VH.py \
   ../data_prep/cv_fold/CV_1.tsv \
   ../data_prep/cv_fold/CV_2.tsv \
