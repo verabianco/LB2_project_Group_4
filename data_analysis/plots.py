@@ -73,12 +73,6 @@ def lenght_distribution_violin(df, name):
     plt.xlabel('Class (0 = Negative, 1 = Positive)')
     plt.ylabel('Sequence Length')
     plt.tight_layout()
-    vp.legend(
-        title="Legend",
-        labels=["Negative", None, 'Positive'],
-        loc="upper right",
-        frameon=True
-    )
     plt.savefig(f'./plots_{name}/pt_lenght_plot_{name}.png', dpi=500, format='png', bbox_inches ='tight')
     plt.clf()
 
