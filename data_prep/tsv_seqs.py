@@ -28,7 +28,7 @@ fasta_neg=argv[3]
 number=argv[4]
 
 
-def sequenze(cv_fold, fasta, fasta_neg, n):
+def sequenze(cv_fold, fasta, fasta_neg, output):
     rep_ids=[]
     rep_seq=[]
     with open(fasta, 'r') as fasta, open(fasta_neg, 'r') as fasta_neg:
@@ -55,7 +55,7 @@ def sequenze(cv_fold, fasta, fasta_neg, n):
             if ID==rep_ids[x]:
                 cv.loc[cv["Ids"] == ID, 'Sequence'] = rep_seq[x]
 
-    cv.to_csv('./cv_fold/CV_'+str(n)+".tsv", sep="\t", index=False)
+    cv.to_csv(output, sep="\t", index=False)
 
 sequenze(file, fasta, fasta_neg, number)
 

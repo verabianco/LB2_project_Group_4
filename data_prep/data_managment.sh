@@ -76,7 +76,7 @@ python3 tsv_seqs.py ./cv_fold/cv_fold_3.tsv ./output_mmseq/positive_cluster_rep_
 python3 tsv_seqs.py ./cv_fold/cv_fold_4.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta ./cv_fold/CV_4.tsv
 python3 tsv_seqs.py ./cv_fold/cv_fold_5.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta ./cv_fold/CV_5.tsv
 python3 tsv_seqs.py ./sets/benchmark.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta ./sets/benchmark.tsv 
-
+python3 tsv_seqs.py ./sets/train.tsv ./output_mmseq/positive_cluster_rep_seq.fasta ./output_mmseq/negative_cluster_rep_seq.fasta ./sets/train.tsv
 rm ./cv_fold/cv_*
 
 rm -r tmp
