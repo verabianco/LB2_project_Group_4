@@ -25,7 +25,7 @@ def taxonomy_pie(df, name):
     df.loc[df['Taxonomy'].isin(discard_taxa), 'Taxonomy'] = 'Others'
     counts = df['Taxonomy'].value_counts()
     fig, ax = plt.subplots()
-    pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=90, colors=['#4c72b0', '#55a868', '#c44e52', '#8172b3', '#ccb974', '#64b5cd'])
+    pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0, colors=['#4c72b0', '#55a868', '#c44e52', '#8172b3', '#ccb974', '#64b5cd'])
     plt.title(f'Taxonomy Distribution ({name} Set)')
     plt.axis('equal') 
     plt.savefig(f'./plots_{name}/taxonomy_plot_{name}.png', dpi=500, format='png')
@@ -96,7 +96,7 @@ def sp_lenght_hist(df, name, color):
     #valori_numerici = filtered['SP'].astype(float).values
     ax = sns.histplot(data=filtered, x='SP', bins=30, kde=True, color=color)
     mediana_sp = filtered['SP'].median()
-    plt.axvline(x=mediana_sp, color='red', linestyle='--', linewidth=2, label=f'Mediana: {mediana_sp:.2f}')
+    plt.axvline(x=mediana_sp, color='#fa7f7f', linestyle='--', linewidth=2, label=f'Mediana: {mediana_sp:.2f}')
     plt.legend()
     plt.title(f'Distribution of SP ({name} Set)')
     plt.xlabel('Sequence Length')
