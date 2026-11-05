@@ -42,7 +42,7 @@ def taxonomy_pie(df, name):
     counts = df['Taxonomy'].value_counts()
     #print(counts)
     fig, ax = plt.subplots()
-    pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0, colors=["#4783e4", "#54d171", "#eb5358", "#9d85ea", "#f2d776", "#58caed"])
+    pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0, colors=["#4582e3bd", "#54d171d1", "#eb5358d4", "#9d85ead1", "#f2d776d3", "#58caedd1"])
     plt.title(f'Taxonomy Distribution ({name} Set)')
     plt.axis('equal') 
     plt.savefig(f'./plots_{name}/taxonomy_plot_{name}.png', dpi=500, format='png')
@@ -66,7 +66,9 @@ def species_pie(df, name):
     df.loc[df['Species'].isin(rare_species), 'Species'] = 'Others'
     counts = df['Species'].value_counts()
     fig, ax = plt.subplots()
-    pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0, colors=["#4783e4", "#54d171", "#eb5358", "#9d85ea", "#f2d776", "#58caed"])
+    if name=='train': colors=["#4582e3bd", "#54d171d1", "#eb5358d4", "#9d85ead1", "#f2d776d3", "#58caedd1",  "#d34fe4b0", "#1a8433d1","#f3ac31d1" ]
+    else: colors=["#4582e3bd", "#54d171d1", "#eb5358d4","#f2d776d3", "#9d85ead1", "#58caedd1", "#d34fe4b0", "#1a8433d1", "#f3ac31d1"]
+    pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0, colors=colors)
     plt.title(f'Species Distribution ({name} Set)')
     plt.axis('equal') 
     plt.savefig(f'./plots_{name}/species_plot_{name}.png', dpi=500, format='png', bbox_inches ='tight')
@@ -189,10 +191,10 @@ def aa_composition(df, nam, color, background={'A': 8.25  , 'G': 7.07,'V': 6.85,
 
     plot_df = (aminodf.T.rename_axis("dataset").reset_index().melt(id_vars="dataset", var_name="group", value_name="value"))
     fig, ax = plt.subplots(figsize=(16, 6))
-    sns.barplot(data=plot_df,x="dataset",y="value",hue="group",dodge=True, palette=[color, '#fa7f7f'])
+    sns.barplot(data=plot_df,x="dataset",y="value",hue="group",dodge=True, palette=[ '#faf07f', color])
     ax.legend(title="Legend",
         handles=[
-            Patch(facecolor='#fa7f7f', label='Background'),
+            Patch(facecolor="#faf07f", label='Background'),
             Patch(facecolor=color, label=f'{nam} Dataset')
             ],
         loc="upper right",
