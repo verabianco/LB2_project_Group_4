@@ -5,10 +5,26 @@ import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
+from matplotlib.patches import Patch
 
-#python3 plots.py ../data_prep/sets/benchmark.tsv ../data_prep/sets/train.tsv
+#python3 plots.py ../data_prep/sets/train.tsv ../data_prep/sets/benchmark.tsv
+
+import pandas as pd
+import numpy as np
+
+def clean_dataset(df):
+    numeric_cols = ["Length", "SP", "NP"]
+    df[numeric_cols] = df[numeric_cols].apply(pd.to_numeric, errors="coerce")
+    before = len(df)
+    #df= df.dropna(subset=numeric_cols)
+
+    df[numeric_cols] = df[numeric_cols].astype("int64")
+    print('initial rows:', before)
+    print("Rows removed:", before - len(df))
+    return df
 
 def taxonomy_pie(df, name):
+    print(f'TAXONOMY PIE FOR {name}')
     sns.set_theme()
     sns.set_theme(
         context='paper',
@@ -24,14 +40,17 @@ def taxonomy_pie(df, name):
     discard_taxa= ['Amoebozoa', 'Cryptophyceae', 'Discoba', 'Glaucocystophyceae', 'Haptista', 'Metamonada', 'Rhodophyta', 'Sar']
     df.loc[df['Taxonomy'].isin(discard_taxa), 'Taxonomy'] = 'Others'
     counts = df['Taxonomy'].value_counts()
+    #print(counts)
     fig, ax = plt.subplots()
-    pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0, colors=['#4c72b0', '#55a868', '#c44e52', '#8172b3', '#ccb974', '#64b5cd'])
+    pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0, colors=["#4783e4", "#54d171", "#eb5358", "#9d85ea", "#f2d776", "#58caed"])
     plt.title(f'Taxonomy Distribution ({name} Set)')
     plt.axis('equal') 
     plt.savefig(f'./plots_{name}/taxonomy_plot_{name}.png', dpi=500, format='png')
     plt.clf()
+
  
 def species_pie(df, name):
+    print(f'SPECIES PIE FOR {name}')
     sns.set_theme()
     sns.set_theme(
             context='paper',
@@ -47,7 +66,7 @@ def species_pie(df, name):
     df.loc[df['Species'].isin(rare_species), 'Species'] = 'Others'
     counts = df['Species'].value_counts()
     fig, ax = plt.subplots()
-    pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=90, colors=['#4c72b0', '#55a868', '#c44e52', '#8172b3', '#ccb974', '#64b5cd'])
+    pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0, colors=["#4783e4", "#54d171", "#eb5358", "#9d85ea", "#f2d776", "#58caed"])
     plt.title(f'Species Distribution ({name} Set)')
     plt.axis('equal') 
     plt.savefig(f'./plots_{name}/species_plot_{name}.png', dpi=500, format='png', bbox_inches ='tight')
@@ -56,6 +75,7 @@ def species_pie(df, name):
 
 
 def lenght_distribution_violin(df, name):
+    print(f'lenght distribution plot FOR {name}')
     sns.set_theme()
     sns.set_theme(
             context='paper',
@@ -67,16 +87,31 @@ def lenght_distribution_violin(df, name):
             rc={'axes.facecolor': '.9', 'grid.color':'.8'}
         )
 #Protein lengths (positive vs negative) plot training set
+    columns=['NP','Length']
+    df[columns] = df[columns].apply(pd.to_numeric, errors='coerce')
+    df = df.dropna(subset=columns).copy()
+    df[columns] = df[columns].astype(int)
+    df=df[df.Length < 3000]
     vp=sns.violinplot(data=df, x='NP', y='Length', palette=['#fa7f7f', '#9fc5e8'])
     vp.set_ylim(-1000, 4000)
+    vp.legend(title="Legend",
+            handles=[
+                Patch(facecolor='#fa7f7f', label='Negative'),
+                Patch(facecolor='#9fc5e8', label='Positive')
+                ],
+            loc="upper right",
+            frameon=True
+        )
     plt.title(f'Distibution of protein Length (Positive vs Negative {name} Set)')
-    plt.xlabel('Class (0 = Negative, 1 = Positive)')
+    plt.xlabel('Class')
     plt.ylabel('Sequence Length')
     plt.tight_layout()
     plt.savefig(f'./plots_{name}/pt_lenght_plot_{name}.png', dpi=500, format='png', bbox_inches ='tight')
     plt.clf()
 
+
 def sp_lenght_hist(df, name, color):
+    print(f'sp lenght histogram FOR {name}')
     sns.set_theme()
     sns.set_theme(
             context='paper',
@@ -87,12 +122,13 @@ def sp_lenght_hist(df, name, color):
             color_codes=True,
             rc={'axes.facecolor': '.9', 'grid.color':'.8'}
         )
-    df['NP'] = pd.to_numeric(df['NP'], errors='coerce')
-    df = df.dropna(subset=['NP'])
-    df['NP'] = df['NP'].astype(int)
-    df['SP'] = pd.to_numeric(df['SP'], errors='coerce')
+    columns=['NP','SP']
+    df[columns] = df[columns].apply(pd.to_numeric, errors='coerce')
+    df = df.dropna(subset=columns).copy()
+    df[columns] = df[columns].astype(int)
     filtered = df[df['NP'] == 1].sort_values(by='SP')
-    filtered = filtered.dropna(subset=['SP'])
+
+    #filtered = filtered.dropna(subset=['SP'])
     #valori_numerici = filtered['SP'].astype(float).values
     ax = sns.histplot(data=filtered, x='SP', bins=30, kde=True, color=color)
     mediana_sp = filtered['SP'].median()
@@ -108,11 +144,12 @@ def sp_lenght_hist(df, name, color):
 
 
 
-def aa_composition(df, nam, palette, background={'A': 8.25  , 'G': 7.07,'V': 6.85, 'L': 9.64 , 'I': 5.90 , 'P': 4.75 , 'M': 2.41 , #apolar
+def aa_composition(df, nam, color, background={'A': 8.25  , 'G': 7.07,'V': 6.85, 'L': 9.64 , 'I': 5.90 , 'P': 4.75 , 'M': 2.41 , #apolar
             'Q': 3.93 ,'S': 6.66, 'T': 5.36, 'N': 4.06, 'C': 1.38, 'H': 2.27, #polar
              'E': 6.71, 'K': 5.79 , 'D': 5.46, 'R': 5.52 , #charged
              'F': 3.86, 'Y' :2.92,'W': 1.10  }, #aromatic, 
              ):
+    print(f'aa BARPLOT FOR {nam}')
     sns.set_theme()
     sns.set_theme(
             context='paper',
@@ -152,9 +189,12 @@ def aa_composition(df, nam, palette, background={'A': 8.25  , 'G': 7.07,'V': 6.8
 
     plot_df = (aminodf.T.rename_axis("dataset").reset_index().melt(id_vars="dataset", var_name="group", value_name="value"))
     fig, ax = plt.subplots(figsize=(16, 6))
-    sns.barplot(data=plot_df,x="dataset",y="value",hue="group",dodge=True, palette=palette)
+    sns.barplot(data=plot_df,x="dataset",y="value",hue="group",dodge=True, palette=[color, '#fa7f7f'])
     ax.legend(title="Legend",
-        labels=["Background", f"{nam} Dataset"],
+        handles=[
+            Patch(facecolor='#fa7f7f', label='Background'),
+            Patch(facecolor=color, label=f'{nam} Dataset')
+            ],
         loc="upper right",
         frameon=True
     )
@@ -166,9 +206,9 @@ def aa_composition(df, nam, palette, background={'A': 8.25  , 'G': 7.07,'V': 6.8
     plt.clf()
 
 
-#region logo
 
 def get_cleavage_sites(df, name):
+    print(f'cleavege site  FOR {name}')
     sns.set_theme()
     sns.set_theme(
             context='paper',
@@ -193,14 +233,20 @@ if __name__=='__main__':
     benchmark_file = argv[2]
     df_train=pd.read_csv(train_file, sep='\t', header=0)
     df_bench=pd.read_csv(benchmark_file, sep='\t', header=0)
+
+    #df_train = clean_dataset(df_train)
+    #df_bench = clean_dataset(df_bench) 
+
+    ''' 
     df_train["Length"] = pd.to_numeric(df_train["Length"], errors="coerce")
     df_train= df_train.dropna(subset=['Length'])
     df_train["Length"] = df_train["Length"].astype(int)
     df_bench["Length"] = pd.to_numeric(df_bench["Length"], errors="coerce")
     df_bench= df_bench.dropna(subset=['Length'])
     df_bench["Length"] = df_bench["Length"].astype(int)
+
     df_train=df_train[df_train.Length < 3000]
-    df_bench=df_bench[df_bench.Length < 3000]
+    df_bench=df_bench[df_bench.Length < 3000]'''
 
     #plots
     #spicies
@@ -213,13 +259,13 @@ if __name__=='__main__':
     sp_lenght_hist(df_train, 'train', '#6aa84f')
     sp_lenght_hist(df_bench, 'bench', '#3d85c6')
     #pt lenght violin
+
     lenght_distribution_violin(df_bench, 'bench')
     lenght_distribution_violin(df_train, 'train')
 
     #aa composition
-    aa_composition(df_train, 'train', palette=["#4c8b31", "#a1d48b"])
-    aa_composition(df_bench, 'bench', palette=["#2167a3", "#64a8e3"])
+    aa_composition(df_train, 'train', color= "#64b93f")
+    aa_composition(df_bench, 'bench', color= "#64a8e3")
     #logo fasta
     get_cleavage_sites(df_train, 'train')
     get_cleavage_sites(df_bench, 'bench')
-
