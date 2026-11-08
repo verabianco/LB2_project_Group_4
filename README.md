@@ -61,6 +61,28 @@ The project is structured according to the following workflow:
 | `data_preparation/cv_fold/` | `cv_fold_4.tsv` | 1625 | Cross-validation fold 4 (stratified positive/negative balance) |
 | `data_preparation/cv_fold/` | `cv_fold_5.tsv` | 1624 | Cross-validation fold 5 (stratified positive/negative balance) |
 
+## Data Analysis ( `data_analysis/` )
+
+| Folder | File Name | Entries / Dim | Description |
+| :--- | :--- | :--- | :--- |
+| `data_analysis/` | `README.md` | — | Folder-specific documentation and analysis workflow logic |
+| `data_analysis/` | `plots.py` | — | Python script for generating analytical plots and data distributions |
+| `data_analysis/` | `protein_profile.py` | — | Python script for protein profiling and feature extraction |
+| `data_analysis/plots_train/` | `SP_region_train.txt` | — | Text report containing Signal Peptide region analysis for training data |
+| `data_analysis/plots_train/` | `barplot_train.png` | — | Bar plot visualizing distributions for the training dataset |
+| `data_analysis/plots_train/` | `distribution_sp_train.png` | — | Distribution plot of signal peptides for the training set |
+| `data_analysis/plots_train/` | `logo_train.pdf` | — | Sequence logo visualization for training sequences |
+| `data_analysis/plots_train/` | `pt_lenght_plot_train.png` | — | Protein length distribution plot for the training set |
+| `data_analysis/plots_train/` | `species_plot_train.png` | — | Species distribution plot for the training set |
+| `data_analysis/plots_train/` | `taxonomy_plot_train.png` | — | Taxonomic distribution plot for the training set |
+| `data_analysis/plots_bench/` | `SP_region_bench.txt` | — | Text report containing Signal Peptide region analysis for benchmark data |
+| `data_analysis/plots_bench/` | `barplot_bench.png` | — | Bar plot visualizing distributions for the benchmark dataset |
+| `data_analysis/plots_bench/` | `distribution_sp_bench.png` | — | Distribution plot of signal peptides for the benchmark set |
+| `data_analysis/plots_bench/` | `logo_bench.pdf` | — | Sequence logo visualization for benchmark sequences |
+| `data_analysis/plots_bench/` | `pt_lenght_plot_bench.png` | — | Protein length distribution plot for the benchmark set |
+| `data_analysis/plots_bench/` | `species_plot_bench.png` | — | Species distribution plot for the benchmark set |
+| `data_analysis/plots_bench/` | `taxonomy_plot_bench.png` | — | Taxonomic distribution plot for the benchmark set |
+
 ### Model Training (von Heijne's Method) (`model_training/`)
 
 | Folder | File Name | Entries / Dim | Description |
