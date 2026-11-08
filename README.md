@@ -106,15 +106,19 @@ The project is structured according to the following workflow:
 | `model_training/` | `model_training.py` | — | Python script for the PSWM training, sliding window, and 5-fold cross-validation |
 | `model_training/` | `results.txt` | — | Text file containing the definitive classification threshold and final standard error (SE) |
 
+## Support Vector Machine ( `SVM/` )
 
+| Folder | File Name | Entries / Dim | Description |
+| :--- | :--- | :--- | :--- |
+| `SVM/` | `README.md` | — | Folder-specific documentation and SVM training/testing workflow logic |
+| `SVM/` | `SVM_plots.py` | — | Python script for generating N-terminal composition and feature plots |
+| `SVM/` | `feature_extraction.py` | — | Python script for extracting and filtering amino-acid and propensity scale features |
+| `SVM/` | `in_out_loops.py` | — | Python script managing nested cross-validation inner and outer loops |
+| `SVM/` | `testing_SVM.py` | — | Python script for training final models and evaluating on the benchmark set |
+| `SVM/input/` | `aaindex1.txt` | 10575 lines | Database file containing amino acid propensity scales and physicochemical indices |
+| `SVM/output_plots/` | `nterm_plot_svm.png` | — | Bar plot comparing N-terminal amino acid composition across datasets |
+| `SVM/output_training/` | `hyperparameters.tsv` | 6 lines | Tabular file storing optimal hyperparameters ($k, C, \gamma$) selected per cross-validation run |
+| `SVM/output_training/` | `outer_metrics_final.tsv` | 8 lines | Tabular file containing performance metrics (MCC, PPV, SEN, Accuracy, F1) for outer folds, mean, and SE |
+| `SVM/output_testing/` | `cm_SVM.tsv` | 1799 lines | Tabular file storing confusion matrix sequence identifiers (tn, tp, fp, fn) |
+| `SVM/output_testing/` | `metrics.txt` | 5 lines | Summary text report of final evaluation metrics on the benchmark set |
 
-
-
-
-### Model Training (von Heijne's Method)
-* **Extracting the Cleavage Motif**: For all positive sequences in the training folds, a precise 15-residue context window around the cleavage site was isolated. This extraction was implemented via a dedicated function containing an iterative loop to span from position -13 (downstream in the hydrophobic region) up to +2 (upstream in the mature protein).
-* **Building the Weight Matrix (PSWM)**: The position-specific counts for each amino acid within this motif were computed programmatically. To handle unseen residues and avoid log(0) calculations, a pseudocount of 1 was applied. Through nested iteration, these counts were then transformed into a log-odds matrix by comparing them against the empirical SwissProt background composition.
-* **Sequence Scanning (Sliding Window)**: To score new validation sequences, their first 90 N-terminal residues were extracted. An iterative sliding-window algorithm was then applied to scan this region using the 15-residue PSWM, assigning the protein the maximum positional log-odds score detected.
-* **Cross-Validation & Threshold Optimization**: A rigorous 5-fold cross-validation procedure was executed using a main automation loop. Crucially, to avoid data leakage, the classification threshold (θ) was never chosen on the test set. Instead, within each iteration, the Precision-Recall curve was plotted on the validation set, dynamically selecting the specific threshold that maximized the F1-score.
-
-* **Performance Tracking & Final Metrics**: Finally, the model's performance on the unseen test folds was evaluated using standard metrics and ROC curves. The definitive classification threshold was calculated as the average of the optimal thresholds from all five runs, properly accompanied by its standard error (± SE).
