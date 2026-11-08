@@ -1,11 +1,11 @@
 #!/home/um43 bash
 
 '''
-The script applyes MMseq2 softwer and combinates its output to create a training and bachmark dataset, where the training is devided in 5 cross validation folds.
-- First part: mmseq softwer gets as output a fasta file with the rapresentative sequences.
-- Second part: use get_rapresentatives.py to select the rapresentative proteins highlighted by MMseq2
-- Third part: split the tsv in banchamrk.tsv (20%pos and 20%neg) and train_pos.tsv (80%pos) and train_neg.tsv(80%neg)
-- Fouth part: split train_pos and train_neg in 5 and merge them to create 5 fold for cv.
+The script applies MMseq2 software and combinaes its output to create a training and benchmark dataset, where the training is divided in 5 cross validation folds.
+- First part: mmseq software gets as output a fasta file with the representative sequences.
+- Second part: use get_rapresentatives.py to select the representative proteins highlighted by MMseq2
+- Third part: split the tsv in benchamrk.tsv (20%pos and 20%neg) and train_pos.tsv (80%pos) and train_neg.tsv(80%neg)
+- Fourth part: split train_pos and train_neg in 5 and merge them to create 5 fold for cv.
 - Fifth part: use tsv_seqs.py to add the corrispective sequence to the folds. 
 '''
 #1
