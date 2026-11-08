@@ -83,7 +83,7 @@ The project is structured according to the following workflow:
 | `data_analysis/plots_bench/` | `species_plot_bench.png` | — | Species distribution plot for the benchmark set |
 | `data_analysis/plots_bench/` | `taxonomy_plot_bench.png` | — | Taxonomic distribution plot for the benchmark set |
 
-### Von Heijne's Method ('VH/`)
+## Von Heijne's Method (`VH/`)
 
 | Folder | File Name | Entries / Dim | Description |
 | :--- | :--- | :--- | :--- |
