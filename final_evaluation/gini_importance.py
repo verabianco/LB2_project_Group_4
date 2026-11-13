@@ -1,4 +1,11 @@
 #!/home/um43/python3
+
+'''This script create a graph in order to show the most important features for the creation of the SVM model. 
+The script contains a copy of two already seen function for the features extraction: scales_aaindex and feature_extraction. 
+The functions are modified in order to create a features table that contains as colnames the names of the features. 
+the function gini_importance runs the random forest and select the top 10 important features, plotting them with percentage
+ '''
+
 import sys
 from sys import argv
 import matplotlib.pyplot as plt
@@ -13,7 +20,6 @@ from Bio.SeqUtils import ProtParamData
 from collections import Counter
 from sklearn.ensemble import RandomForestClassifier
 
-print(sns.__version__)
 
 
 def scales_aaindex(filepath, protscale_transmembrane = {
@@ -120,7 +126,6 @@ def feature_extraction(df, filepath, n, median):
 
     df_output_ps = pd.DataFrame({})
     df_output_ps['Ids']=lista_ids
-    print(len(lista_scale), len(lista_windows), len(feature_names))
     for scale, w, name in zip(lista_scale, lista_windows, feature_names):
         
         lista_avg = []
@@ -172,11 +177,22 @@ def feature_extraction(df, filepath, n, median):
 
     df_output=pd.concat([df_output_ps,df_output_aa], axis=1)
 
+    print('features DataFrame head:')
     print(df_output.head())
 
     return df_output
 
 def gini_importance(tsv, filepath):
+    sns.set_theme()
+    sns.set_theme(
+        context='paper',
+        style='darkgrid',
+        palette='Paired',
+        font='sans-serif',
+        font_scale=1,
+        color_codes=True,
+        rc={'axes.facecolor': '.9', 'grid.color':'.8'}
+    )
     #open the tsv
     df_bench = pd.read_csv(tsv, sep='\t', header = 0)
     lables = df_bench['NP'].astype(int)
@@ -187,23 +203,24 @@ def gini_importance(tsv, filepath):
     features = features.set_index("Ids")
     features.index = features.index.map(lambda x: x[0] if isinstance(x, tuple) else x)
     
-    #do the random forest for the order
+    #do the random forest and select the top 10 important features
     rf = RandomForestClassifier(n_estimators=500, random_state=0).fit(features, lables)
     indicies = np.argsort(rf.feature_importances_)[::-1][:10]    
     importances = rf.feature_importances_[indicies]*100
     ind_names=[]
+    print('Top 10 important features:')
     for i in indicies:
         print(features.columns.to_list()[i])
         ind_names.append(features.columns.to_list()[i])
 
+    #plot 
     dictionary={'names': ind_names, 'importances': importances}
-    print(dictionary)
     sns.barplot(data=dictionary, x='importances', y='names')
     plt.title(f'Features Gini Importace')
-    plt.xlabel('importance in Logaritmic scale')
+    plt.xlabel('importance in %')
     plt.ylabel('features')
     plt.tight_layout()
-    plt.savefig('./gini_importance.png', dpi=300, format='png', bbox_inches ='tight')
+    plt.savefig('./plots/gini_importance.png', dpi=300, format='png', bbox_inches ='tight')
     plt.clf()
 
 
