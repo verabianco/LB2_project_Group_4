@@ -35,11 +35,9 @@ def n_terminal_plot(train_set, bench, cm, K=40):
     tp_seqs = bench_df[bench_df['Ids'].isin(tp_ids)]['Sequence'].tolist()
     fn_seqs = bench_df[bench_df['Ids'].isin(fn_ids)]['Sequence'].tolist()
 
-    print(f"Gruppi isolati con successo:")  
-    print(f"- Positive Training Set: {len(train_pos)} sequenze")
-    print(f"- True Positive Bench  : {len(tp_seqs)} sequenze")
-    print(f"- False Negative Bench : {len(fn_seqs)} sequenze")
-    print(f"Calcolo frequenze per K={K} in corso...")
+    print(f"- Positive Training Set: {len(train_pos)} sequences")
+    print(f"- True Positive Bench  : {len(tp_seqs)} sequences")
+    print(f"- False Negative Bench : {len(fn_seqs)} sequences")
     #n term composition calculation
     comp_train = get_composition(train_pos, K)
     comp_tp = get_composition(tp_seqs, K)
