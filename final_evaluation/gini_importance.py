@@ -13,7 +13,7 @@ from Bio.SeqUtils import ProtParamData
 from collections import Counter
 from sklearn.ensemble import RandomForestClassifier
 
-
+print(sns.__version__)
 
 
 def scales_aaindex(filepath, protscale_transmembrane = {
@@ -189,12 +189,16 @@ def gini_importance(tsv, filepath):
     
     #do the random forest for the order
     rf = RandomForestClassifier(n_estimators=500, random_state=0).fit(features, lables)
-    indicies = np.argsort(rf.feature_importances_)[::-1][:10]
-    importances = rf.feature_importances_[indicies]
-    print(importances)
-    valori_log = np.log1p(importances)
-    print(valori_log)
-    sns.barplot( x=valori_log, y=indicies)
+    indicies = np.argsort(rf.feature_importances_)[::-1][:10]    
+    importances = rf.feature_importances_[indicies]*100
+    ind_names=[]
+    for i in indicies:
+        print(features.columns.to_list()[i])
+        ind_names.append(features.columns.to_list()[i])
+
+    dictionary={'names': ind_names, 'importances': importances}
+    print(dictionary)
+    sns.barplot(data=dictionary, x='importances', y='names')
     plt.title(f'Features Gini Importace')
     plt.xlabel('importance in Logaritmic scale')
     plt.ylabel('features')
