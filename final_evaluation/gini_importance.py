@@ -194,7 +194,7 @@ def gini_importance(tsv, filepath):
     print(importances)
     valori_log = np.log1p(importances)
     print(valori_log)
-    sns.barplot( x=valori_log, y=indicies, legend=False)
+    sns.barplot( x=valori_log, y=indicies)
     plt.title(f'Features Gini Importace')
     plt.xlabel('importance in Logaritmic scale')
     plt.ylabel('features')
