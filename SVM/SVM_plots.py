@@ -1,11 +1,9 @@
-import os
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sys import argv
 from collections import Counter
-from feature_extraction import feature_extraction, variance_filter, correlation_filter, cm_names
 
 def get_composition(sequence_list, k):
     amino_acids = 'ACDEFGHIKLMNPQRSTVWY'
