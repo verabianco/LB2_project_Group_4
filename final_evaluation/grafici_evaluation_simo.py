@@ -151,7 +151,7 @@ def confusion_matrix(cm_names_vh, cm_names_svm):
     axes[0].set_xlabel("Predicted label")
     axes[0].set_ylabel("True label")
 
-    sns.heatmap(cm_SVM, annot=True, fmt="d", cmap="Blues", ax=axes[0], cbar=False)
+    sns.heatmap(cm_SVM, annot=True, fmt="d", cmap="Blues", ax=axes[1], cbar=False)
     axes[1].set_title(f"Confusion Matrix - SVM Method")
     axes[1].set_xlabel("Predicted label")
     axes[1].set_ylabel("True label")
