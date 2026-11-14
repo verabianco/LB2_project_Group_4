@@ -228,9 +228,9 @@ def sp_lenght_distribution(cm_svm, tsv, training):
         label="Tutti i Positivi (Training)",
         fill=True,
         common_norm=False,
-        color="blue",
+        palette="crest",
         alpha=0.2,
-        linewidth=2
+        linewidth=0.5
     )
 
     sns.kdeplot(
@@ -238,9 +238,9 @@ def sp_lenght_distribution(cm_svm, tsv, training):
         label="True Positives (TP) in SVM",
         fill=True,
         common_norm=False,
-        color="green",
+        palette="crest",
         alpha=0.3,
-        linewidth=2
+        linewidth=0.5
     )
 
     sns.kdeplot(
@@ -248,9 +248,9 @@ def sp_lenght_distribution(cm_svm, tsv, training):
         label="False Negatives (FN) in SVM",
         fill=True,
         common_norm=False,
-        color="red",
+        palette="crest",
         alpha=0.5,
-        linewidth=2.5
+        linewidth=0.5
     )
 
 
