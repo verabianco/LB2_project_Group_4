@@ -58,7 +58,7 @@ def species_pie_chart(cm_names, tsv, output_name):
     fig, (ax1, ax2) = plt.subplots(1, 2)
     fig.suptitle(f'Species distribution analysis\nFP vs FN of {output_name} method', fontweight='bold')
     ax1.pie(counts_fn, labels=selected_labels_fn, startangle=0, counterclock=False)
-    ax2.pie(counts_fp, labels=selected_labels_fp, startangle=90, counterclock=False)
+    ax2.pie(counts_fp, labels=selected_labels_fp, startangle=180, counterclock=False)
 
     ax1.set_title('False Negatives', fontweight='bold')
     ax2.set_title('False Positives', fontweight='bold')
