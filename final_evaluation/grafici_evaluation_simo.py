@@ -187,18 +187,19 @@ def sp_lenght_distribution(cm_svm, tsv, training):
 
     #apri banch
     df_bench = pd.read_csv(tsv, sep='\t', header = 0)
-    df_bench['NP'] = df_bench['NP'].astype(int)
+    #df_bench['NP'] = df_bench['NP'].astype(int)
     df_bench['SP'] = pd.to_numeric(df_bench['SP'], errors='coerce')
-    banch_pos = df_bench[df_bench['NP'] == 1].dropna(subset=['SP'])
+    banch_pos = df_bench[df_bench['NP'].isin([1, "1"])].dropna(subset=['SP'])
 
     #apri training
     df_train = pd.read_csv(training, sep='\t', header = 0)
-    df_train['NP'] = df_train['NP'].astype(int)
+    #df_train['NP'] = df_train['NP'].astype(int)
     df_train['SP'] = pd.to_numeric(df_train['SP'], errors='coerce')
 
     #training positive
-    positivi_reali = df_train[df_train['NP'] == 1].dropna(subset=['SP'])
+    positivi_reali = df_train[df_train['NP'].isin([1, "1"])].dropna(subset=['SP'])
     lunghezze_tutti = positivi_reali['SP']
+    print(lunghezze_tutti)
 
     #true positives and true negatives
     df_cm_svm = pd.read_csv(cm_svm, sep='\t', header = 0)
@@ -207,9 +208,11 @@ def sp_lenght_distribution(cm_svm, tsv, training):
 
     #true positives
     lunghezze_tp = banch_pos[banch_pos['Ids'].isin(tp_ids)]['SP']
+    print(lunghezze_tp)
 
     #false negatives
     lunghezze_fn = banch_pos[banch_pos['Ids'].isin(fn_ids)]['SP']
+    print(lunghezze_fn)
 
     # Controllo
     print("\n--- Riassunto Dati SVH per Plot ---")
