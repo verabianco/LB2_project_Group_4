@@ -199,7 +199,6 @@ def sp_lenght_distribution(cm_svm, tsv, training):
     #training positive
     positivi_reali = df_train[df_train['NP'].isin([1, "1"])].dropna(subset=['SP'])
     lunghezze_tutti = positivi_reali['SP']
-    print(lunghezze_tutti)
 
     #true positives and true negatives
     df_cm_svm = pd.read_csv(cm_svm, sep='\t', header = 0)
@@ -208,11 +207,9 @@ def sp_lenght_distribution(cm_svm, tsv, training):
 
     #true positives
     lunghezze_tp = banch_pos[banch_pos['Ids'].isin(tp_ids)]['SP']
-    print(lunghezze_tp)
 
     #false negatives
     lunghezze_fn = banch_pos[banch_pos['Ids'].isin(fn_ids)]['SP']
-    print(lunghezze_fn)
 
     # Controllo
     print("\n--- Riassunto Dati SVH per Plot ---")
@@ -228,9 +225,9 @@ def sp_lenght_distribution(cm_svm, tsv, training):
         label="Tutti i Positivi (Training)",
         fill=True,
         common_norm=False,
-        palette="crest",
+        palette=sns.color_palette("ch:s=-.2,r=.6", as_cmap=True),
         alpha=0.5,
-        linewidth=0.5
+        linewidth=2
     )
 
     sns.kdeplot(
@@ -238,9 +235,9 @@ def sp_lenght_distribution(cm_svm, tsv, training):
         label="True Positives (TP) in SVM",
         fill=True,
         common_norm=False,
-        palette="crest",
+        palette=sns.color_palette("ch:s=-.2,r=.6", as_cmap=True),
         alpha=0.3,
-        linewidth=0.5
+        linewidth=2
     )
 
     sns.kdeplot(
@@ -248,9 +245,10 @@ def sp_lenght_distribution(cm_svm, tsv, training):
         label="False Negatives (FN) in SVM",
         fill=True,
         common_norm=False,
-        palette="crest",
+        palette=sns.color_palette("ch:s=-.2,r=.6", as_cmap=True),
         alpha=0.3,
-        linewidth=0.5
+        linewidth=2
+        
     )
 
 
