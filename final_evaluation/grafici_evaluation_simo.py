@@ -44,20 +44,20 @@ def species_pie_chart(cm_names, tsv, output_name):
     #selected lables
     total = counts_fp.sum()
     selected_labels_fp = [
-        label+'\n'+ str((val / total) * 100)+'%' if (val / total) * 100 > 9 else ""
+        label+'\n'+ str((val / total) * 100)[:4]+'%' if (val / total) * 100 > 9 else ""
         for label, val in zip(counts_fp.index, counts_fp)
     ]
 
     total = counts_fn.sum()
     selected_labels_fn = [
-            label+'\n'+ str((val / total) * 100)+'%' if (val / total) * 100 > 4 else ""
+            label+'\n'+ str((val / total) * 100)[:4]+'%' if (val / total) * 100 > 4 else ""
             for label, val in zip(counts_fn.index, counts_fn)
         ]
 
     #plots
     fig, (ax1, ax2) = plt.subplots(1, 2)
     fig.suptitle(f'Species distribution analysis\nFP vs FN of {output_name} method', fontweight='bold')
-    ax1.pie(counts_fn, labels=selected_labels_fn, startangle=0, counterclock=False)
+    ax1.pie(counts_fn, labels=selected_labels_fn, startangle=90, counterclock=False)
     ax2.pie(counts_fp, labels=selected_labels_fp, startangle=0, counterclock=False)
 
     ax1.set_title('False Negatives', fontweight='bold')
@@ -106,13 +106,13 @@ def tm_plot(cm_vh, cm_svm, tsv):
     tm_fp_vh = (fp_first90_vh/len(fp_vh)) * 100
     tm_fp_svm = (fp_first90_svm/len(fp_svm)) * 100
 
-    categories = ['von Heijne FPs'+str(tm_fp_vh)+'%', 'SVM FPs'+str(tm_fp_svm)+'%', 'Benchmark Negatives\n(Baseline)'+str(tm_baseline)+'%']
+    categories = ['von Heijne FPs\n'+str(tm_fp_vh)[:4]+'%', 'SVM FPs\n'+str(tm_fp_svm)[:4]+'%', 'Benchmark Negatives\n(Baseline)'+str(tm_baseline)[:4]+'%']
     percentages = [tm_fp_vh, tm_fp_svm, tm_baseline]
     fig, ax = plt.subplots(figsize=(8, 5))
     sns.barplot(x = categories, y = percentages, ax = ax)
     ax.set_title(' % (TM) helix in the protein N-terminus')
     ax.set_ylabel('Percentage (%)')
-    ax.set_ylim(0, 20) 
+    ax.set_ylim(0, 12) 
     #ax.bar_label(ax.containers[0], fmt='%.1f%%', padding=3)
     plt.savefig(f'./plots/barplot_TM.png', dpi=300, format='png', bbox_inches ='tight')
     plt.clf()
@@ -163,7 +163,7 @@ def confusion_matrix(cm_names_vh, cm_names_svm):
     axes[0].set_xlabel("Predicted label")
     axes[0].set_ylabel("True label")
 
-    sns.heatmap(cm_SVM, annot=True, fmt="d", ax=axes[1], cbar=False, cmap=sns.cubehelix_palette(start=1, rot=-.5, as_cmap=True))
+    sns.heatmap(cm_SVM, annot=True, fmt="d", ax=axes[1], cbar=True, cmap=sns.cubehelix_palette(start=3, rot=-.75, as_cmap=True))
     axes[1].set_title(f"Confusion Matrix - SVM Method")
     axes[1].set_xlabel("Predicted label")
     axes[1].set_ylabel("True label")
