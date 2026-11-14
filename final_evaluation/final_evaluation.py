@@ -1,0 +1,296 @@
+#!/home/um43/python3
+import sys
+from sys import argv
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+
+
+def species_pie_chart(cm_names, tsv, output_name):
+    sns.set_theme()
+    sns.set_theme(
+        context='paper',
+        style='darkgrid',
+        palette='Paired',
+        font='sans-serif',
+        font_scale=1,
+        color_codes=True,
+        rc={'axes.facecolor': '.9', 'grid.color':'.8'}
+    )
+
+    #open files
+    fp = pd.read_csv(cm_names, sep = "\t")['fp'].to_list()
+    fn = pd.read_csv(cm_names, sep = "\t")['fn'].to_list()
+
+    df_tsv=pd.read_csv(tsv, sep = "\t")
+
+    #get correct data
+    #questa cosa è sbagliata devo mettere quella cosa di loc
+    species_list_fp=[]
+    for name in fp:
+        if name in df_tsv['Ids'].to_list():
+            Species = df_tsv.loc[df_tsv['Ids'] == name, 'Species'].item()
+            species_list_fp.append(Species)
+
+    species_list_fn=[]
+    for name in fn:
+        if name in df_tsv['Ids'].to_list():
+            Species = df_tsv.loc[df_tsv['Ids'] == name, 'Species'].item()
+            species_list_fn.append(Species)
+
+    counts_fp=pd.Series(species_list_fp).value_counts()
+    counts_fn=pd.Series(species_list_fn).value_counts()
+    #selected lables
+    total = counts_fp.sum()
+    selected_labels_fp = [
+        label+'\n'+ str((val / total) * 100)[:4]+'%' if (val / total) * 100 > 9 else ""
+        for label, val in zip(counts_fp.index, counts_fp)
+    ]
+
+    total = counts_fn.sum()
+    selected_labels_fn = [
+            label+'\n'+ str((val / total) * 100)[:4]+'%' if (val / total) * 100 > 4 else ""
+            for label, val in zip(counts_fn.index, counts_fn)
+        ]
+
+    #plots
+    fig, (ax1, ax2) = plt.subplots(1, 2)
+    fig.suptitle(f'Species distribution analysis\nFP vs FN of {output_name} method', fontweight='bold')
+    ax1.pie(counts_fn, labels=selected_labels_fn, startangle=0, counterclock=False)
+    ax2.pie(counts_fp, labels=selected_labels_fp, startangle=180, counterclock=False)
+
+    ax1.set_title('False Negatives', fontweight='bold')
+    ax2.set_title('False Positives', fontweight='bold')
+
+    plt.savefig('./plots/species_dist_'+output_name+'.png', dpi=500, format='png', bbox_inches ='tight')
+    plt.clf()
+
+def tm_plot(cm_vh, cm_svm, tsv):
+    sns.set_theme()
+    sns.set_theme(
+        context='paper',
+        style='darkgrid',
+        palette='Paired',
+        font='sans-serif',
+        font_scale=1,
+        color_codes=True,
+        rc={'axes.facecolor': '.9', 'grid.color':'.8'}
+    )
+
+    fp_vh = pd.read_csv(cm_vh, sep = "\t")['fp'].str.strip().to_list()
+    fp_svm = pd.read_csv(cm_svm, sep = "\t")['fp'].str.strip().to_list()
+
+    metadata_df = pd.read_csv(tsv, header=None, sep='\t')
+
+    all_ids = metadata_df[0].astype(str).str.strip().to_list()
+
+    fp_first90_vh = 0
+    for id in fp_vh:
+        if id in all_ids:
+                index = metadata_df[metadata_df[0] == id].index[0]
+                val = metadata_df.loc[index, 4]
+                if 'true' in str(val).strip().lower():
+                        fp_first90_vh += 1
+
+    fp_first90_svm = 0
+    for id in fp_svm:
+        if id in all_ids:
+                index = metadata_df[metadata_df[0] == id].index[0]
+                val = metadata_df.loc[index, 4]
+                if 'true' in str(val).strip().lower():
+                        fp_first90_svm += 1
+
+    tm_baseline = ((metadata_df[4] == 'True').sum()/len(metadata_df))* 100
+
+    tm_fp_vh = (fp_first90_vh/len(fp_vh)) * 100
+    tm_fp_svm = (fp_first90_svm/len(fp_svm)) * 100
+
+    categories = ['von Heijne FPs\n'+str(tm_fp_vh)[:4]+'%', 'SVM FPs\n'+str(tm_fp_svm)[:4]+'%', 'Benchmark Negatives\n'+str(tm_baseline)[:4]+'%']
+    percentages = [tm_fp_vh, tm_fp_svm, tm_baseline]
+    fig, ax = plt.subplots(figsize=(8, 5))
+    sns.barplot(x = categories, y = percentages, ax = ax)
+    ax.set_title(' % (TM) helix in the protein N-terminus')
+    ax.set_ylabel('Percentage (%)')
+    ax.set_ylim(0, 12) 
+    #ax.bar_label(ax.containers[0], fmt='%.1f%%', padding=3)
+    plt.savefig(f'./plots/barplot_TM.png', dpi=300, format='png', bbox_inches ='tight')
+    plt.clf()
+
+def get_cleavege_site(cm_names, tsv):
+
+    names = pd.read_csv(cm_names, sep = "\t")['fn'].to_list()
+    df_b=pd.read_csv(tsv, sep = "\t", header=0)
+    sequences=df_b['Sequence'].to_list()
+    
+    with  open('./plots/SP_region.txt', 'w') as output:
+        for name, seq in zip(names, sequences):
+                if name in list(df_b['Ids']):
+                    CS = int(df_b.loc[df_b['Ids'] == name, 'SP'].item())
+                    output.write(seq[CS-13:CS]+'|'+seq[CS:CS+2]+'\n')
+                else: continue
+
+def confusion_matrix(cm_names_vh, cm_names_svm):
+    sns.set_theme()
+    sns.set_theme(
+        context='paper',
+        style='darkgrid',
+        palette='Paired',
+        font='sans-serif',
+        font_scale=1,
+        color_codes=True,
+        rc={'axes.facecolor': '.9', 'grid.color':'.8'}
+    )
+
+    def get_cm(cm_names):
+        '''function that takes as input a cm with names and construct a cm with numbers'''
+        tn=len(cm_names['tn'].dropna().to_list())
+        tp=len(cm_names['tp'].dropna().to_list())
+        fn=len(cm_names['fn'].dropna().to_list())
+        fp=len(cm_names['fp'].dropna().to_list())
+
+        cm=pd.DataFrame({'Pred Neg': [tn, fn], 'Pred Pos': [fp, tp]}, index = ['True Neg', 'True Pos'])
+        return cm
+    df_cm_names_vh=pd.read_csv(cm_names_vh, sep='\t', header = 0)
+    df_cm_names_svm=pd.read_csv(cm_names_svm, sep='\t', header = 0)
+    cm_VH = get_cm(df_cm_names_vh)
+    cm_SVM= get_cm(df_cm_names_svm)
+
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+
+    sns.heatmap(cm_VH, annot=True, fmt="d", ax=axes[0], cbar=True ,cmap=sns.cubehelix_palette(dark=0.35, light=.85,as_cmap=True))
+    axes[0].set_title(f"Confusion Matrix - Von Heijne Method")
+    axes[0].set_xlabel("Predicted label")
+    axes[0].set_ylabel("True label")
+
+    sns.heatmap(cm_SVM, annot=True, fmt="d", ax=axes[1], cbar=True, cmap=sns.cubehelix_palette(start=.2,rot=-.3, dark=0.35, light=.85,as_cmap=True))
+    axes[1].set_title(f"Confusion Matrix - SVM Method")
+    axes[1].set_xlabel("Predicted label")
+    axes[1].set_ylabel("True label")
+
+    plt.tight_layout()
+    plt.savefig('./plots/confusion_matrices.png', dpi=300, format='png', bbox_inches ='tight')
+    plt.clf()
+
+def sp_lenght_distribution(cm_svm, tsv, training):
+
+    sns.set_theme()
+    sns.set_theme(
+        context='paper',
+        style='darkgrid',
+        palette='Paired',
+        font='sans-serif',
+        font_scale=1,
+        color_codes=True,
+        rc={'axes.facecolor': '.9', 'grid.color':'.8'}
+    )
+
+    #apri banch
+    df_bench = pd.read_csv(tsv, sep='\t', header = 0)
+    #df_bench['NP'] = df_bench['NP'].astype(int)
+    df_bench['SP'] = pd.to_numeric(df_bench['SP'], errors='coerce')
+    banch_pos = df_bench[df_bench['NP'].isin([1, "1"])].dropna(subset=['SP'])
+
+    #apri training
+    df_train = pd.read_csv(training, sep='\t', header = 0)
+    #df_train['NP'] = df_train['NP'].astype(int)
+    df_train['SP'] = pd.to_numeric(df_train['SP'], errors='coerce')
+
+    #training positive
+    positivi_reali = df_train[df_train['NP'].isin([1, "1"])].dropna(subset=['SP'])
+    lunghezze_tutti = positivi_reali['SP']
+
+    #true positives and true negatives
+    df_cm_svm = pd.read_csv(cm_svm, sep='\t', header = 0)
+    fn_ids = df_cm_svm['fn'].dropna().tolist()
+    tp_ids = df_cm_svm['tp'].dropna().tolist()
+
+    #true positives
+    lunghezze_tp = banch_pos[banch_pos['Ids'].isin(tp_ids)]['SP']
+
+    #false negatives
+    lunghezze_fn = banch_pos[banch_pos['Ids'].isin(fn_ids)]['SP']
+
+    # Controllo
+    print("\n--- Riassunto Dati SVH per Plot ---")
+    print(f"Totale Positivi nel benchmark: {len(lunghezze_tutti)}")
+    print(f"TP che hanno un valore SP: {len(lunghezze_tp)}")
+    print(f"FN che hanno un valore SP: {len(lunghezze_fn)}")
+
+    #plot
+
+    plt.figure(figsize= (10, 6))
+    sns.kdeplot(
+        data=lunghezze_tutti,
+        label="Tutti i Positivi (Training)",
+        fill=True,
+        common_norm=False,
+        palette=sns.color_palette("ch:s=-.2,r=.6", as_cmap=True),
+        alpha=0.5,
+        linewidth=2
+    )
+
+    sns.kdeplot(
+        data=lunghezze_tp,
+        label="True Positives (TP) in SVM",
+        fill=True,
+        common_norm=False,
+        palette=sns.color_palette("ch:s=-.2,r=.6", as_cmap=True),
+        alpha=0.3,
+        linewidth=2
+    )
+
+    sns.kdeplot(
+        data=lunghezze_fn,
+        label="False Negatives (FN) in SVM",
+        fill=True,
+        common_norm=False,
+        palette=sns.color_palette("ch:s=-.2,r=.6", as_cmap=True),
+        alpha=0.3,
+        linewidth=2
+
+    )
+
+
+    plt.title('SP length distribution: SVM error analysis')
+    plt.xlabel('Signal Peptide Length')
+    plt.ylabel('Density')
+    plt.xlim(10, 40)
+    plt.legend()
+    plt.tight_layout()
+
+
+    plt.savefig('./plots/svm_sp_length_hist.png', dpi=500, format='png')
+    plt.clf()
+
+
+
+
+if __name__=='__main__':
+    training, tsv, cm_names_VH, output_name_VH , cm_names_SVM, output_name_SVM =argv[1],argv[2],argv[3], argv[4],argv[5],argv[6]
+
+    #piecharts
+    print('species_pie_chart building')
+    species_pie_chart(cm_names_VH, tsv, output_name_VH)
+    species_pie_chart(cm_names_SVM, tsv, output_name_SVM)
+
+    #barplot
+    print('barplot bonstruction')
+    tm_plot(cm_names_VH, cm_names_SVM, tsv )
+
+    #get cleavege site
+    print('get cleavege site')
+    get_cleavege_site(cm_names_VH, tsv)
+    #get_cleavege_site(cm_names_SVM, tsv)
+
+    #confusion matrices:
+    print('cm construction')
+    confusion_matrix(cm_names_VH, cm_names_SVM)
+
+    #analysis of SP length distribution on false negatives
+
+    print('SP length distribution plot construction')
+    sp_lenght_distribution(cm_names_VH, tsv, training)
+    sp_lenght_distribution(cm_names_SVM, tsv, training)
+
+
