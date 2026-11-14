@@ -248,7 +248,7 @@ def sp_lenght_distribution(cm_svm, tsv, training):
         palette=sns.color_palette("ch:s=-.2,r=.6", as_cmap=True),
         alpha=0.3,
         linewidth=2
-        
+
     )
 
 
@@ -281,7 +281,7 @@ if __name__=='__main__':
     #get cleavege site
     print('get cleavege site')
     get_cleavege_site(cm_names_VH, tsv)
-    get_cleavege_site(cm_names_SVM, tsv)
+    #get_cleavege_site(cm_names_SVM, tsv)
 
     #confusion matrices:
     print('cm construction')
