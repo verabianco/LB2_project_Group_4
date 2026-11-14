@@ -229,7 +229,7 @@ def sp_lenght_distribution(cm_svm, tsv, training):
         fill=True,
         common_norm=False,
         palette="crest",
-        alpha=0.2,
+        alpha=0.5,
         linewidth=0.5
     )
 
@@ -249,7 +249,7 @@ def sp_lenght_distribution(cm_svm, tsv, training):
         fill=True,
         common_norm=False,
         palette="crest",
-        alpha=0.5,
+        alpha=0.3,
         linewidth=0.5
     )
 
