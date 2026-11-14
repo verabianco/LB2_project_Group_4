@@ -41,15 +41,27 @@ def species_pie_chart(cm_names, tsv, output_name):
 
     counts_fp=pd.Series(species_list_fp).value_counts()
     counts_fn=pd.Series(species_list_fn).value_counts()
+    #selected lables
+    total = counts_fp.sum()
+    selected_labels_fp = [
+        label+'\n'+ str((val / total) * 100)+'%' if (val / total) * 100 > 9 else ""
+        for label, val in zip(counts_fp.index, counts_fp)
+    ]
+
+    total = counts_fn.sum()
+    selected_labels_fn = [
+            label+'\n'+ str((val / total) * 100)+'%' if (val / total) * 100 > 4 else ""
+            for label, val in zip(counts_fn.index, counts_fn)
+        ]
 
     #plots
     fig, (ax1, ax2) = plt.subplots(1, 2)
-    fig.suptitle('Species distribution', fontweight='bold')
-    ax1.pie(counts_fn, labels=counts_fn.index, startangle=0,autopct="%1.1f%%", counterclock=False, colors=["#4582e3bd", "#54d171d1", "#eb5358d4","#f2d776d3", "#9d85ead1", "#58caedd1", "#d34fe4b0", "#1a8433d1", "#f3ac31d1"])
-    ax2.pie(counts_fp, labels=counts_fp.index, startangle=0,autopct="%1.1f%%", counterclock=False, colors=["#4582e3bd", "#54d171d1", "#eb5358d4","#f2d776d3", "#9d85ead1", "#58caedd1", "#d34fe4b0", "#1a8433d1", "#f3ac31d1"])
+    fig.suptitle(f'Species distribution analysis\nFP vs FN of {output_name} method', fontweight='bold')
+    ax1.pie(counts_fn, labels=selected_labels_fn, startangle=0, counterclock=False)
+    ax2.pie(counts_fp, labels=selected_labels_fp, startangle=0, counterclock=False)
 
-    ax1.set_title('False Negatives')
-    ax2.set_title('False Positives')
+    ax1.set_title('False Negatives', fontweight='bold')
+    ax2.set_title('False Positives', fontweight='bold')
 
     plt.savefig('./plots/species_dist_'+output_name+'.png', dpi=500, format='png', bbox_inches ='tight')
     plt.clf()
@@ -94,13 +106,13 @@ def tm_plot(cm_vh, cm_svm, tsv):
     tm_fp_vh = (fp_first90_vh/len(fp_vh)) * 100
     tm_fp_svm = (fp_first90_svm/len(fp_svm)) * 100
 
-    categories = ['von Heijne FPs', 'SVM FPs', 'Benchmark Negatives\n(Baseline)']
+    categories = ['von Heijne FPs'+str(tm_fp_vh)+'%', 'SVM FPs'+str(tm_fp_svm)+'%', 'Benchmark Negatives\n(Baseline)'+str(tm_baseline)+'%']
     percentages = [tm_fp_vh, tm_fp_svm, tm_baseline]
     fig, ax = plt.subplots(figsize=(8, 5))
     sns.barplot(x = categories, y = percentages, ax = ax)
     ax.set_title(' % (TM) helix in the protein N-terminus')
     ax.set_ylabel('Percentage (%)')
-    ax.set_ylim(0, 100) 
+    ax.set_ylim(0, 20) 
     #ax.bar_label(ax.containers[0], fmt='%.1f%%', padding=3)
     plt.savefig(f'./plots/barplot_TM.png', dpi=300, format='png', bbox_inches ='tight')
     plt.clf()
@@ -146,12 +158,12 @@ def confusion_matrix(cm_names_vh, cm_names_svm):
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 
-    sns.heatmap(cm_VH, annot=True, fmt="d", cmap="Blues", ax=axes[0], cbar=False)
+    sns.heatmap(cm_VH, annot=True, fmt="d", ax=axes[0], cbar=True ,cmap=sns.cubehelix_palette(as_cmap=True))
     axes[0].set_title(f"Confusion Matrix - Von Heijne Method")
     axes[0].set_xlabel("Predicted label")
     axes[0].set_ylabel("True label")
 
-    sns.heatmap(cm_SVM, annot=True, fmt="d", cmap="Blues", ax=axes[1], cbar=False)
+    sns.heatmap(cm_SVM, annot=True, fmt="d", ax=axes[1], cbar=False, cmap=sns.cubehelix_palette(start=1, rot=-.5, as_cmap=True))
     axes[1].set_title(f"Confusion Matrix - SVM Method")
     axes[1].set_xlabel("Predicted label")
     axes[1].set_ylabel("True label")
