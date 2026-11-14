@@ -61,7 +61,7 @@ def test_VH(cv1,cv2,cv3,cv4,cv5, benchmark, results):
     
     cm_df= fun.cm_names(pred, bench_labels, ids)
 
-    cm_df.to_csv('./output_testing/cm_names.tsv', sep="\t", index=False)
+    cm_df.to_csv('./output_testing/cm_VH.tsv', sep="\t", index=False)
     print(cm_df)
 
     heatmap_cv=fun.heatmap(model_matrix_cv, './output_testing/' , 'cv')
