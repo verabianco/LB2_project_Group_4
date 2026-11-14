@@ -158,12 +158,12 @@ def confusion_matrix(cm_names_vh, cm_names_svm):
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 
-    sns.heatmap(cm_VH, annot=True, fmt="d", ax=axes[0], cbar=True ,cmap=sns.cubehelix_palette(as_cmap=True))
+    sns.heatmap(cm_VH, annot=True, fmt="d", ax=axes[0], cbar=True ,cmap=sns.cubehelix_palette(dark=0.20, light=.70,as_cmap=True))
     axes[0].set_title(f"Confusion Matrix - Von Heijne Method")
     axes[0].set_xlabel("Predicted label")
     axes[0].set_ylabel("True label")
 
-    sns.heatmap(cm_SVM, annot=True, fmt="d", ax=axes[1], cbar=True, cmap=sns.cubehelix_palette(start=3, rot=-.75, as_cmap=True))
+    sns.heatmap(cm_SVM, annot=True, fmt="d", ax=axes[1], cbar=True, cmap=sns.cubehelix_palette(start=.2,rot=-.3, dark=0.20, light=.70,as_cmap=True))
     axes[1].set_title(f"Confusion Matrix - SVM Method")
     axes[1].set_xlabel("Predicted label")
     axes[1].set_ylabel("True label")
