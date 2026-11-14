@@ -149,7 +149,7 @@ def confusion_matrix(cm_names_vh, cm_names_svm):
         fn=len(cm_names['fn'].dropna().to_list())
         fp=len(cm_names['fp'].dropna().to_list())
 
-        cm=pd.DataFrame({'Pred Neg': [tn, fn], 'Pred Pos': [fp, tp]}, index = ['True Pos', 'True Neg'])
+        cm=pd.DataFrame({'Pred Neg': [tn, fn], 'Pred Pos': [fp, tp]}, index = ['True Neg', 'True Pos'])
         return cm
     df_cm_names_vh=pd.read_csv(cm_names_vh, sep='\t', header = 0)
     df_cm_names_svm=pd.read_csv(cm_names_svm, sep='\t', header = 0)
