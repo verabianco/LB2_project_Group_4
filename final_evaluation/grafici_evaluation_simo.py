@@ -57,8 +57,8 @@ def species_pie_chart(cm_names, tsv, output_name):
     #plots
     fig, (ax1, ax2) = plt.subplots(1, 2)
     fig.suptitle(f'Species distribution analysis\nFP vs FN of {output_name} method', fontweight='bold')
-    ax1.pie(counts_fn, labels=selected_labels_fn, startangle=90, counterclock=False)
-    ax2.pie(counts_fp, labels=selected_labels_fp, startangle=0, counterclock=False)
+    ax1.pie(counts_fn, labels=selected_labels_fn, startangle=0, counterclock=False)
+    ax2.pie(counts_fp, labels=selected_labels_fp, startangle=90, counterclock=False)
 
     ax1.set_title('False Negatives', fontweight='bold')
     ax2.set_title('False Positives', fontweight='bold')
@@ -106,7 +106,7 @@ def tm_plot(cm_vh, cm_svm, tsv):
     tm_fp_vh = (fp_first90_vh/len(fp_vh)) * 100
     tm_fp_svm = (fp_first90_svm/len(fp_svm)) * 100
 
-    categories = ['von Heijne FPs\n'+str(tm_fp_vh)[:4]+'%', 'SVM FPs\n'+str(tm_fp_svm)[:4]+'%', 'Benchmark Negatives\n(Baseline)'+str(tm_baseline)[:4]+'%']
+    categories = ['von Heijne FPs\n'+str(tm_fp_vh)[:4]+'%', 'SVM FPs\n'+str(tm_fp_svm)[:4]+'%', 'Benchmark Negatives\n'+str(tm_baseline)[:4]+'%']
     percentages = [tm_fp_vh, tm_fp_svm, tm_baseline]
     fig, ax = plt.subplots(figsize=(8, 5))
     sns.barplot(x = categories, y = percentages, ax = ax)
@@ -158,12 +158,12 @@ def confusion_matrix(cm_names_vh, cm_names_svm):
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 
-    sns.heatmap(cm_VH, annot=True, fmt="d", ax=axes[0], cbar=True ,cmap=sns.cubehelix_palette(dark=0.20, light=.70,as_cmap=True))
+    sns.heatmap(cm_VH, annot=True, fmt="d", ax=axes[0], cbar=True ,cmap=sns.cubehelix_palette(dark=0.35, light=.85,as_cmap=True))
     axes[0].set_title(f"Confusion Matrix - Von Heijne Method")
     axes[0].set_xlabel("Predicted label")
     axes[0].set_ylabel("True label")
 
-    sns.heatmap(cm_SVM, annot=True, fmt="d", ax=axes[1], cbar=True, cmap=sns.cubehelix_palette(start=.2,rot=-.3, dark=0.20, light=.70,as_cmap=True))
+    sns.heatmap(cm_SVM, annot=True, fmt="d", ax=axes[1], cbar=True, cmap=sns.cubehelix_palette(start=.2,rot=-.3, dark=0.35, light=.85,as_cmap=True))
     axes[1].set_title(f"Confusion Matrix - SVM Method")
     axes[1].set_xlabel("Predicted label")
     axes[1].set_ylabel("True label")
