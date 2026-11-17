@@ -29,24 +29,93 @@ The project is structured according to the following workflow:
    ```
 
 ### 1. Data Retrieval from UniProtKB
-1. Get in the correct directory
+1. Get in the correct directory; create the correct directories:
    ```
    cd ./data_collection
+   mkdir positive negative
    ```
-2. Run for positive and for negative
+2. Run for positive and for negative:
    ```
    python3 ./positive/positive.py
    python3 ./negative/negative.py
    ```
+3. Outputs:
+   - *./positive/output_positive.fasta* and *./positive/output_positive_labeled.tsv*
+   - *./negative/output_negative.fasta* and *./negative/output_negative_labeled.tsv*
 
 
 ### 2. Dataset Preprocessing, Clustering and Cross-Validation Splits
+1. Get in the correct directory; create the correct directories:
+   ```
+   cd ./data_prep
+   mkdir cv_fold output_mmseq rep_output sets
+   ``` 
+2. Run the .sh file:
+   ```
+   chmod +x ./data_managment.sh
+   ./data_managment.sh
+   ```
+3. Relevant Outputs:
+   - *./sets/train.tsv*; *./sets/benchmarck.tsv*
+   - *./cv_fold/* -> contains 5 cv fold for cross validation analysis.
 
 ### 3. Dataset Statistics Analysis and Visualization
+1. Get in the correct directory; create the correct directories:
+   ```
+   cd ./data_analysis
+   mkdir plots_train plots_bench
+   ```
+2. Run plots.py file:
+   ```
+   python3 plots.py ../data_prep/sets/train.tsv ../data_prep/sets/benchmark.tsv
+   ```
+3. Notice:
+   Logo image of cleavege site regions for both train and bench dataset are constructed with *https://weblogo.berkeley.edu/create.cgi* using as input
+   *./plots_@/SP_@.txt*. Modified parameters: *Y-axis scale* set as 2; *Color scheme: Costume - {A: #DD75D5, L: #64D589, F: #f5c945, V: #BA1200, G: #006989}*
 
 ### 4. Training and Testing of Von Heijne Method for SPs Identification
+1. Get in the correct directory; create the correct directories:
+   ```
+   cd ./VH
+   mkdir output_testing output_training
+   mkdir ./output_training/results_cv0 ./output_training/results_cv1 ./output_training/results_cv2 ./output_training/results_cv3 ./output_training/results_cv4
+   ```
+2. Run training process:
+   ```
+   python3 training_VH.py ../data_prep/cv_fold/CV_1.tsv ../data_prep/cv_fold/CV_2.tsv ../data_prep/cv_fold/CV_3.tsv ../data_prep/cv_fold/CV_4.tsv ../data_prep/cv_fold/CV_5.tsv
+   ```
+3. Relevant training output:
+   - *./output_training/results.tsv* -> necessary for testing process
+4. Run testing Process:
+   ```
+   python3 test_VH.py ../data_prep/cv_fold/CV_1.tsv ../data_prep/cv_fold/CV_2.tsv ../data_prep/cv_fold/CV_3.tsv ../data_prep/cv_fold/CV_4.tsv ../data_prep/cv_fold/CV_5.tsv ../data_prep/sets/benchmark.tsv ./output_training/results.tsv
+   ```
+5. Relevat testing output:
+   - *./output_testing/cm_VH.txt* Confusion Matrix informations for final evaluation;
+   
 
 ### 5. Training and Testing of Support Vector Machine (SVM) for SPs Identification
+1. Get in the correct directory; create the correct directories:
+   ```
+   cd ./SVM
+   mkdir output_testing output_training input
+   !!! input aaindex da scrivere ill coso
+   ```
+2. Run training process:
+   ```
+   python3 training_SVM.py ../data_prep/cv_fold/CV_1.tsv ../data_prep/cv_fold/CV_2.tsv ../data_prep/cv_fold/CV_3.tsv ../data_prep/cv_fold/CV_4.tsv ../data_prep/cv_fold/CV_5.tsv ./input/aaindex.txt
+   ```
+3. Relevant training output:
+   - *./output_training/hyperparameters.tsv* -> hyperparameters for each outer loop
+   - *./output_training/outer_metrics_final.tsv* -> metrics for each outer loop
+   both important for testing process.
+4. Run testing Process:
+   ```
+   python3 test_SVM.py ./output_training/outer_metrics_final.tsv ./output_training/hyperparameters.tsv ../data_prep/cv_fold/CV_1.tsv ../data_prep/cv_fold/CV_2.tsv ../data_prep/cv_fold/CV_3.tsv ../data_prep/cv_fold/CV_4.tsv ../data_prep/cv_fold/CV_5.tsv ../data_prep/sets/benchmark.tsv ./input/aaindex.txt
+   ```
+5. Relevat testing output:
+   - *./output_testing/cm_SVM.txt* Confusion Matrix informations for final evaluation;
+  
 
 ### 6. Training and Testing of DL method for SPs identification
 
@@ -88,11 +157,11 @@ The project is structured according to the following workflow:
 | `data_preparation/sets/` | `train.tsv` | 8148 | Full training set (80% random stratified sample) |
 | `data_preparation/sets/` | `train_pos.tsv` | 883 | Positive entries subset of the training set |
 | `data_preparation/sets/` | `train_neg.tsv` | 7265 | Negative entries subset of the training set |
-| `data_preparation/cv_fold/` | `cv_fold_1.tsv` | 1633 | Cross-validation fold 1 (stratified positive/negative balance) |
-| `data_preparation/cv_fold/` | `cv_fold_2.tsv` | 1648 | Cross-validation fold 2 (stratified positive/negative balance) |
-| `data_preparation/cv_fold/` | `cv_fold_3.tsv` | 1618 | Cross-validation fold 3 (stratified positive/negative balance) |
-| `data_preparation/cv_fold/` | `cv_fold_4.tsv` | 1625 | Cross-validation fold 4 (stratified positive/negative balance) |
-| `data_preparation/cv_fold/` | `cv_fold_5.tsv` | 1624 | Cross-validation fold 5 (stratified positive/negative balance) |
+| `data_preparation/cv_fold/` | `CV_1.tsv` | 1633 | Cross-validation fold 1 (stratified positive/negative balance) |
+| `data_preparation/cv_fold/` | `CV_2.tsv` | 1648 | Cross-validation fold 2 (stratified positive/negative balance) |
+| `data_preparation/cv_fold/` | `CV_3.tsv` | 1618 | Cross-validation fold 3 (stratified positive/negative balance) |
+| `data_preparation/cv_fold/` | `CV_4.tsv` | 1625 | Cross-validation fold 4 (stratified positive/negative balance) |
+| `data_preparation/cv_fold/` | `CV_5.tsv` | 1624 | Cross-validation fold 5 (stratified positive/negative balance) |
 
 ## Data Analysis ( `data_analysis/` )
 
