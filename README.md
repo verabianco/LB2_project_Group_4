@@ -71,7 +71,7 @@ The project is structured according to the following workflow:
    ```
 3. Notice:
    Logo image of cleavege site regions for both train and bench dataset are constructed with *https://weblogo.berkeley.edu/create.cgi* using as input
-   *./plots_@/SP_@.txt*. Modified parameters: *Y-axis scale* set as 2; *Color scheme: Costume - {A: #DD75D5, L: #64D589, F: #f5c945, V: #BA1200, G: #006989}*
+   *./plots_#/SP_#.txt*. Modified parameters: *Y-axis scale* set as 2; *Color scheme: Costume - {A: #DD75D5, L: #64D589, F: #f5c945, V: #BA1200, G: #006989}*
 
 ### 4. Training and Testing of Von Heijne Method for SPs Identification
 1. Get in the correct directory; create the correct directories:
