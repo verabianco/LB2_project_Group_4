@@ -11,13 +11,29 @@ The project is structured according to the following workflow:
 * Task 1: Data Retrieval from UniProtKB
 * Task 2: Dataset Preprocessing, Clustering and Cross-Validation Splits
 * Task 3: Dataset Statistics Analysis and Visualization
-* Task 4: Feature Extraction for Classification
-* Task 5: Model Implementation (von Heijne's Algorithm and SVM Classifier)
-* Task 6: Cross-Validation and Blind Test Set Evaluation
-* Task 7: Results Discussion and Reporting
-* Task 8: (Optional) Extension with Additional Predictive Methods
-* Task 9: Final Scientific Manuscript Preparation
+* Task 4: Training and Testing of Von Heijne Method for SPs Identification
+* Task 5: Training and Testing of Support Vector Machine (SVM) for SPs Identification
+* Task 6: Training and Testing of DL method for SPs identification
+* Task 7: Final Evaluations and Methods' Results Comparison
+* Task 8: Final Scientific Manuscript Preparation
 
+---
+## Code Implementation
+
+### 1. Data Retrieval from UniProtKB
+
+
+### 2. Dataset Preprocessing, Clustering and Cross-Validation Splits
+
+### 3. Dataset Statistics Analysis and Visualization
+
+### 4. Training and Testing of Von Heijne Method for SPs Identification
+
+### 5. Training and Testing of Support Vector Machine (SVM) for SPs Identification
+
+### 6. Training and Testing of DL method for SPs identification
+
+### 7. Final Evaluations and Methods' Results Comparison
 ---
 
 ## Data Files Legend
