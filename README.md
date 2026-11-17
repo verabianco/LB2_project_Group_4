@@ -21,7 +21,7 @@ The project is structured according to the following workflow:
 ## Code Implementation
 
 ### 0. Setup
-1. Enter in the conda enviorment:
+1. Enter in conda tools enviorment:
    
    ```
    source /opt/conda/bin/activate 
@@ -29,6 +29,15 @@ The project is structured according to the following workflow:
    ```
 
 ### 1. Data Retrieval from UniProtKB
+1. Get in the correct directory
+   ```
+   cd ./data_collection
+   ```
+2. Run for positive and for negative
+   ```
+   python3 ./positive/positive.py
+   python3 ./negative/negative.py
+   ```
 
 
 ### 2. Dataset Preprocessing, Clustering and Cross-Validation Splits
