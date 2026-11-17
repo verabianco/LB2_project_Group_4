@@ -21,8 +21,8 @@ The project is structured according to the following workflow:
 ## Code Implementation
 
 ### 0. Setup
-1. Enter in the conda enviorment
-   `source /opt/conda/bin/activate 
+1. Enter in the conda enviorment:\n
+   `source /opt/conda/bin/activate \n
     conda activate tools`
 
 ### 1. Data Retrieval from UniProtKB
