@@ -3,7 +3,7 @@
 '''
 The script applies MMseq2 software and combinaes its output to create a training and benchmark dataset, where the training is divided in 5 cross validation folds.
 - First part: mmseq software gets as output a fasta file with the representative sequences.
-- Second part: use get_rapresentatives.py to select the representative proteins highlighted by MMseq2
+- Second part: use data_preparation.py to select the representative proteins highlighted by MMseq2
 - Third part: split the tsv in benchamrk.tsv (20%pos and 20%neg) and train_pos.tsv (80%pos) and train_neg.tsv(80%neg)
 - Fourth part: split train_pos and train_neg in 5 and merge them to create 5 fold for cv.
 - Fifth part: use tsv_seqs.py to add the corrispective sequence to the folds. 
