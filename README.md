@@ -201,7 +201,7 @@ The project is structured according to the following workflow:
 | `model_training/results_cv4/` | `heat_map_4.png` | — | Heatmap visualization of the PSWM for CV fold 4 |
 | `model_training/results_cv4/` | `roc_curve_4.png` | — | ROC curve plot and AUC score for CV fold 4 |
 | `model_training/` | `model_training.py` | — | Python script for the PSWM training, sliding window, and 5-fold cross-validation |
-| `model_training/` | `results.txt` | — | Text file containing the definitive classification threshold and final standard error (SE) |
+| `model_training/` | `results.tsv` | — | tsv file containing the definitive classification threshold and final standard error (SE) |
 
 ## Support Vector Machine ( `SVM/` )
 
