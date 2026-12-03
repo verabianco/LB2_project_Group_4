@@ -99,7 +99,7 @@ The project is structured according to the following workflow:
    cd ./SVM
    mkdir output_testing output_training input
    ```
-   In the ./input/ directory must be contained the file aaindex.txt, downloaded on the web page: https://www.genome.jp/ftp/db/community/aaindex/
+   In the *./input/* directory must be contained the file *aaindex1.txt*, downloaded on the web page: https://www.genome.jp/ftp/db/community/aaindex/
    
 3. Run training process:
    ```
