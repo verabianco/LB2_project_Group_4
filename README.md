@@ -189,23 +189,23 @@ The project is structured according to the following workflow:
 
 | Folder | File Name | Entries / Dim | Description |
 | :--- | :--- | :--- | :--- |
-| `./` | `README.md` | — | Folder-specific documentation and detailed file logic |
-| `./` | `functions_VH.py` | — | Python script containing functions for training and testing of VH model |
-| `./` | `training_VH.py` | — | Python script for the PSWM training|
-| `./` | `tresting_VH.py` | — | Python script for the PSWM testing|
-| `output_training/results_cv0/` | `heat_map_0.png` | — | Heatmap visualization of the PSWM for CV fold 0 |
-| `output_training/results_cv0/` | `roc_curve_0.png` | — | ROC curve plot and AUC score for CV fold 0 |
-| `output_training/results_cv1/` | `heat_map_1.png` | — | Heatmap visualization of the PSWM for CV fold 1 |
-| `output_training/results_cv1/` | `roc_curve_1.png` | — | ROC curve plot and AUC score for CV fold 1 |
-| `output_training/results_cv2/` | `heat_map_2.png` | — | Heatmap visualization of the PSWM for CV fold 2 |
-| `output_training/results_cv2/` | `roc_curve_2.png` | — | ROC curve plot and AUC score for CV fold 2 |
-| `output_training/results_cv3/` | `heat_map_3.png` | — | Heatmap visualization of the PSWM for CV fold 3 |
-| `output_training/results_cv3/` | `roc_curve_3.png` | — | ROC curve plot and AUC score for CV fold 3 |
-| `output_training/results_cv4/` | `heat_map_4.png` | — | Heatmap visualization of the PSWM for CV fold 4 |
-| `output_training/results_cv4/` | `roc_curve_4.png` | — | ROC curve plot and AUC score for CV fold 4 |
-| `output_testing/` | `heat_map_cv.png` | — | Heatmap visualization of the PSWM for the testing process |
-| `output_testing/` | `results_VH_testing.tsv` | — | tsv file containing the output metrics of the testing procedure |
-| `output_testing/` | `cm_VH.tsv` | — | tsv file containing proteins ID classified as TP, TN, FP, FN |
+| `VH/` | `README.md` | — | Folder-specific documentation and detailed file logic |
+| `VH/` | `functions_VH.py` | — | Python script containing functions for training and testing of VH model |
+| `VH/` | `training_VH.py` | — | Python script for the PSWM training|
+| `VH/` | `tresting_VH.py` | — | Python script for the PSWM testing|
+| `VH/output_training/results_cv0/` | `heat_map_0.png` | — | Heatmap visualization of the PSWM for CV fold 0 |
+| `VH/output_training/results_cv0/` | `roc_curve_0.png` | — | ROC curve plot and AUC score for CV fold 0 |
+| `VH/output_training/results_cv1/` | `heat_map_1.png` | — | Heatmap visualization of the PSWM for CV fold 1 |
+| `VH/output_training/results_cv1/` | `roc_curve_1.png` | — | ROC curve plot and AUC score for CV fold 1 |
+| `VH/output_training/results_cv2/` | `heat_map_2.png` | — | Heatmap visualization of the PSWM for CV fold 2 |
+| `VH/output_training/results_cv2/` | `roc_curve_2.png` | — | ROC curve plot and AUC score for CV fold 2 |
+| `VH/output_training/results_cv3/` | `heat_map_3.png` | — | Heatmap visualization of the PSWM for CV fold 3 |
+| `VH/output_training/results_cv3/` | `roc_curve_3.png` | — | ROC curve plot and AUC score for CV fold 3 |
+| `VH/output_training/results_cv4/` | `heat_map_4.png` | — | Heatmap visualization of the PSWM for CV fold 4 |
+| `VH/output_training/results_cv4/` | `roc_curve_4.png` | — | ROC curve plot and AUC score for CV fold 4 |
+| `VH/output_testing/` | `heat_map_cv.png` | — | Heatmap visualization of the PSWM for the testing process |
+| `VH/output_testing/` | `results_VH_testing.tsv` | — | tsv file containing the output metrics of the testing procedure |
+| `VH/output_testing/` | `cm_VH.tsv` | — | tsv file containing proteins ID classified as TP, TN, FP, FN |
 
 ## Support Vector Machine ( `SVM/` )
 
