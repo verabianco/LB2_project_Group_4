@@ -88,7 +88,7 @@ The project is structured according to the following workflow:
    - *./output_training/results.tsv* -> necessary for testing process
 4. Run testing Process:
    ```
-   python3 test_VH.py ../data_prep/cv_fold/CV_1.tsv ../data_prep/cv_fold/CV_2.tsv ../data_prep/cv_fold/CV_3.tsv ../data_prep/cv_fold/CV_4.tsv ../data_prep/cv_fold/CV_5.tsv ../data_prep/sets/benchmark.tsv ./output_training/results.tsv
+   python3 testing_VH.py ../data_prep/cv_fold/CV_1.tsv ../data_prep/cv_fold/CV_2.tsv ../data_prep/cv_fold/CV_3.tsv ../data_prep/cv_fold/CV_4.tsv ../data_prep/cv_fold/CV_5.tsv ../data_prep/sets/benchmark.tsv ./output_training/results.tsv
    ```
 5. Relevat testing output:
    - *./output_testing/cm_VH.txt* Confusion Matrix informations for final evaluation;
