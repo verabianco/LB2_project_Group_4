@@ -13,7 +13,7 @@ The script takes as input:
 import os
 from sys import argv
 import pandas as pd
-from sklearn.metrics import precision_recall_curve, roc_curve, roc_auc_score
+from sklearn.metrics import precision_score, recall_score, accuracy_score, matthews_corrcoef, f1_score
 import numpy as np
 import math
 import matplotlib.pyplot as plt
@@ -58,11 +58,16 @@ def test_VH(cv1,cv2,cv3,cv4,cv5, benchmark, results):
     
     TH=results.loc[results.iloc[:, 0] == 'Mean', 'TH'].values[0]
     pred=[1 if x>=TH else 0 for x in scores]
-    
-    cm_df= fun.cm_names(pred, bench_labels, ids)
 
+    Precision, Recall, Accuracy, MCC, F1=precision_score(bench_labels, pred), recall_score(bench_labels, pred), accuracy_score(bench_labels, pred), matthews_corrcoef(bench_labels, pred) ,f1_score(bench_labels, pred)
+    metrics={'Precision':Precision, 'Recall':Recall, 'Accuracy':Accuracy , 'MCC':MCC, 'F1':F1}
+    metrics_df = pd.DataFrame.from_dict(metrics, orient='index').T
+    metrics_df.to_csv('./output_testing/metrics_VH_testing.tsv', sep="\t", index=False)
+    print(metrics_df)
+    cm_df= fun.cm_names(pred, bench_labels, ids)
+    
     cm_df.to_csv('./output_testing/cm_VH.tsv', sep="\t", index=False)
-    print(cm_df)
+    #print(cm_df)
 
     heatmap_cv=fun.heatmap(model_matrix_cv, './output_testing/' , 'cv')
 

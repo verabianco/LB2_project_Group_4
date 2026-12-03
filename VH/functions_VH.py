@@ -65,7 +65,7 @@ def window(val_df, model_matrix, window=15):
         scores=[]
         for seq in val_seqs:#in totale il costo computazionale dovrebbe essere n*k*k
             if seq!='sequenza_non_trovata':
-                final=0
+                final=-1000
                 for i in range(0,len(seq)-window): #costo computazionale max 76
                     kmer_n=seq[i:window+i]
                     tot=0
@@ -90,10 +90,10 @@ def window(val_df, model_matrix, window=15):
 #region function calc pssm
 def calc_pssm(CS_list, num_valid_sequences):
     swissprot_bg = {
-    'A': 0.0826, 'R': 0.553, 'N': 0.0406, 'D': 0.0546, 'C': 0.0139,
+    'A': 0.0826, 'R': 0.0553, 'N': 0.0406, 'D': 0.0546, 'C': 0.0139,
     'Q': 0.0393, 'E': 0.0671, 'G': 0.0707, 'H': 0.0228, 'I': 0.0590,
-    'L': 0.0925, 'K': 0.0579, 'M': 0.0241, 'F': 0.0387, 'P': 0.0475,
-    'S': 0.0667, 'T': 0.0537, 'W': 0.0111, 'Y': 0.0292, 'V': 0.0685}
+    'L': 0.0965, 'K': 0.0579, 'M': 0.0241, 'F': 0.0387, 'P': 0.0475,
+    'S': 0.0667, 'T': 0.0537, 'W': 0.0111, 'Y': 0.0293, 'V': 0.0685}
     aminoacids = list(swissprot_bg.keys())
     #riempire tabella pandas con i valori di W (row sono gli amminoacidi, column le posizioni da 0 a 14)
     counts = pd.DataFrame(1.0, index=aminoacids, columns=[str(i) for i in range(15)])
