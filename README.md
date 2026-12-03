@@ -27,7 +27,7 @@ The project is structured according to the following workflow:
    source /opt/conda/bin/activate 
    conda activate tools
    ```
-
+   
 ### 1. Data Retrieval from UniProtKB
 1. Get in the correct directory; create the correct directories:
    ```
@@ -42,7 +42,6 @@ The project is structured according to the following workflow:
 3. Outputs:
    - *./positive/output_positive.fasta* and *./positive/output_positive_labeled.tsv*
    - *./negative/output_negative.fasta* and *./negative/output_negative_labeled.tsv*
-
 
 ### 2. Dataset Preprocessing, Clustering and Cross-Validation Splits
 1. Get in the correct directory; create the correct directories:
@@ -86,37 +85,38 @@ The project is structured according to the following workflow:
    ```
 3. Relevant training output:
    - *./output_training/results.tsv* -> necessary for testing process
+     
 4. Run testing Process:
    ```
    python3 testing_VH.py ../data_prep/cv_fold/CV_1.tsv ../data_prep/cv_fold/CV_2.tsv ../data_prep/cv_fold/CV_3.tsv ../data_prep/cv_fold/CV_4.tsv ../data_prep/cv_fold/CV_5.tsv ../data_prep/sets/benchmark.tsv ./output_training/results.tsv
    ```
 5. Relevat testing output:
    - *./output_testing/cm_VH.txt* Confusion Matrix informations for final evaluation;
-   
 
 ### 5. Training and Testing of Support Vector Machine (SVM) for SPs Identification
 1. Get in the correct directory; create the correct directories:
    ```
    cd ./SVM
    mkdir output_testing output_training input
-   !!! input aaindex da scrivere ill coso
    ```
-2. Run training process:
+   In the ./input/ directory must be contained the file aaindex.txt, downloaded on the web page: https://www.genome.jp/ftp/db/community/aaindex/
+   
+3. Run training process:
    ```
    python3 training_SVM.py ../data_prep/cv_fold/CV_1.tsv ../data_prep/cv_fold/CV_2.tsv ../data_prep/cv_fold/CV_3.tsv ../data_prep/cv_fold/CV_4.tsv ../data_prep/cv_fold/CV_5.tsv ./input/aaindex.txt
    ```
-3. Relevant training output:
+4. Relevant training output:
    - *./output_training/hyperparameters.tsv* -> hyperparameters for each outer loop
    - *./output_training/outer_metrics_final.tsv* -> metrics for each outer loop
    both important for testing process.
-4. Run testing Process:
+
+5. Run testing Process:
    ```
    python3 test_SVM.py ./output_training/outer_metrics_final.tsv ./output_training/hyperparameters.tsv ../data_prep/cv_fold/CV_1.tsv ../data_prep/cv_fold/CV_2.tsv ../data_prep/cv_fold/CV_3.tsv ../data_prep/cv_fold/CV_4.tsv ../data_prep/cv_fold/CV_5.tsv ../data_prep/sets/benchmark.tsv ./input/aaindex.txt
    ```
-5. Relevat testing output:
+6. Relevat testing output:
    - *./output_testing/cm_SVM.txt* Confusion Matrix informations for final evaluation;
   
-
 ### 6. Training and Testing of DL method for SPs identification
 
 ### 7. Final Evaluations and Methods' Results Comparison
