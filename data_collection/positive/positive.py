@@ -1,6 +1,7 @@
 #!/home/um43/python3
 
 '''
+Usage: python3 positive.py
  This script retrives from uniprot the positive dataset for the analysis
  - First part: function for the url extraction of each entry found by the input url
  - Second Part: filtering the json for the characteristic necessary ad information we whant to extract and save
@@ -69,7 +70,7 @@ def extract_fields_pos(entry):
     #If everything pass:
     return (entry["primaryAccession"], entry["organism"]["scientificName"], entry["organism"]["lineage"][1], entry["sequence"]["length"], cleavage_site, sequence_data.get("value"))
 
-output_pos_tsv='output_positive.tsv'
+output_pos_tsv='output_positive_labeled.tsv'
 output_pos_fasta='output_positive.fasta'
 #3
 #collect everything in a tsv and fasta
@@ -97,6 +98,8 @@ def get_dataset(search_url, extract_function, output_pos_tsv, output_pos_fasta):
             ofs.write(str(entry[3]))
             ofs.write('\t')
             ofs.write(str(entry[4]))
+            ofs.write('\t')
+            ofs.write(1)
             ofs.write('\n')
         ofs.close
     with open(output_pos_fasta, 'w') as fast:
@@ -106,3 +109,4 @@ def get_dataset(search_url, extract_function, output_pos_tsv, output_pos_fasta):
         fast.close
 
 get_dataset(url, extract_fields_pos, output_pos_tsv, output_pos_fasta)
+
