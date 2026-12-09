@@ -118,9 +118,35 @@ The project is structured according to the following workflow:
    - *./output_testing/cm_SVM.txt* Confusion Matrix informations for final evaluation;
   
 ### 6. Training and Testing of DL method for SPs identification
+1. Get in the correct directory; create the correct directories:
+   ```
+   cd ./DL
+   mkdir output_testing output_training 
+   ```
+
+2. Run the Training and Testing process on keggle: In the DL directory, it can be found a copy of the notebook used, and the corresponding link. When you run it, remember to switch on internet and set the accelerator in GPU
+   
+3. Important outputs:
+   - *cm_DL.tsv*: Confusion Matrix informations for final evaluation;
+   - *metrics_final.tsv*: Testing final metrics);
+   They must be locally downloaded and moved to ./DL/output_testing
+     
 
 ### 7. Final Evaluations and Methods' Results Comparison
----
+1. Get in the correct directory; create the correct directories:
+   ```
+   cd ./final_evaluation
+   mkdir plots  
+   ```
+
+2. Run *final_evaluation.py*:
+   ```
+   python3 final_evaluation.py ../data_prep/sets/train.tsv ../data_prep/sets/benchmark.tsv ../VH/output_testing/cm_VH.tsv VH ../SVM/output_testing/cm_SVM.tsv SVM ../DL/output_testing/cm_DL.tsv DL
+   ```
+3. Run *gini_importance*:
+   ```
+   python3 gini_importance.py ../data_prep/sets/train.tsv ../SVM/input/aaindex.txt
+   ```
 
 ## Data Files Legend
 
