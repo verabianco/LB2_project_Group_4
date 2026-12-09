@@ -5,6 +5,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+import matplotlib.pyplot as plt
+from collections import Counter
+
 
 
 def species_pie_chart(cm_names, tsv, output_name):
@@ -130,7 +133,7 @@ def get_cleavege_site(cm_names, tsv):
                     output.write(seq[CS-13:CS]+'|'+seq[CS:CS+2]+'\n')
                 else: continue
 
-def confusion_matrix(cm_names_vh, cm_names_svm):
+def confusion_matrix(cm_names_vh, cm_names_svm, cm_names_dl):
     sns.set_theme()
     sns.set_theme(
         context='paper',
@@ -153,20 +156,27 @@ def confusion_matrix(cm_names_vh, cm_names_svm):
         return cm
     df_cm_names_vh=pd.read_csv(cm_names_vh, sep='\t', header = 0)
     df_cm_names_svm=pd.read_csv(cm_names_svm, sep='\t', header = 0)
+    df_cm_names_dl=pd.read_csv(cm_names_dl, sep='\t', header = 0)
     cm_VH = get_cm(df_cm_names_vh)
     cm_SVM= get_cm(df_cm_names_svm)
+    cm_DL= get_cm(df_cm_names_dl)
 
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    fig, axes = plt.subplots(1, 3, figsize=(10, 4))
 
-    sns.heatmap(cm_VH, annot=True, fmt="d", ax=axes[0], cbar=True ,cmap=sns.cubehelix_palette(dark=0.35, light=.85,as_cmap=True))
+    sns.heatmap(cm_VH, annot=True, fmt="d", ax=axes[0], cbar=True ,cmap=sns.cubehelix_palette(start=1.1, rot=0.25, dark=0.35, light=0.85, as_cmap=True))
     axes[0].set_title(f"Confusion Matrix - Von Heijne Method")
     axes[0].set_xlabel("Predicted label")
     axes[0].set_ylabel("True label")
 
-    sns.heatmap(cm_SVM, annot=True, fmt="d", ax=axes[1], cbar=True, cmap=sns.cubehelix_palette(start=.2,rot=-.3, dark=0.35, light=.85,as_cmap=True))
+    sns.heatmap(cm_SVM, annot=True, fmt="d", ax=axes[1], cbar=True, cmap=sns.cubehelix_palette(dark=0.35, light=.85,as_cmap=True))
     axes[1].set_title(f"Confusion Matrix - SVM Method")
     axes[1].set_xlabel("Predicted label")
     axes[1].set_ylabel("True label")
+
+    sns.heatmap(cm_DL, annot=True, fmt="d", ax=axes[2], cbar=True, cmap=sns.cubehelix_palette(start=.2,rot=-.3, dark=0.35, light=.85,as_cmap=True))
+    axes[2].set_title(f"Confusion Matrix - DL Method")
+    axes[2].set_xlabel("Predicted label")
+    axes[2].set_ylabel("True label")
 
     plt.tight_layout()
     plt.savefig('./plots/confusion_matrices.png', dpi=300, format='png', bbox_inches ='tight')
@@ -263,14 +273,6 @@ def sp_lenght_distribution(cm_svm, tsv, training):
     plt.savefig('./plots/svm_sp_length_hist.png', dpi=500, format='png')
     plt.clf()
 
-
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
-from sys import argv
-from collections import Counter
-
 def get_composition(sequence_list, k):
     amino_acids = 'ACDEFGHIKLMNPQRSTVWY'
     counts = {aa: 0 for aa in amino_acids}
@@ -343,33 +345,37 @@ def n_terminal_plot(train_set, bench, cm, K=40):
 
 
 if __name__=='__main__':
-    training, tsv, cm_names_VH, output_name_VH , cm_names_SVM, output_name_SVM =argv[1],argv[2],argv[3], argv[4],argv[5],argv[6]
+    training, tsv, cm_names_VH, output_name_VH , cm_names_SVM, output_name_SVM, cm_names_DL, output_name_DL =argv[1],argv[2],argv[3], argv[4],argv[5],argv[6], argv[7],argv[8]
 
     #piecharts
     print('species_pie_chart building')
     species_pie_chart(cm_names_VH, tsv, output_name_VH)
     species_pie_chart(cm_names_SVM, tsv, output_name_SVM)
+    species_pie_chart(cm_names_DL, tsv, output_name_DL)
 
     #barplot
     print('barplot bonstruction')
     tm_plot(cm_names_VH, cm_names_SVM, tsv )
 
     #get cleavege site
-    print('get cleavege site')
+    #print('get cleavege site')
     get_cleavege_site(cm_names_VH, tsv)
-    #get_cleavege_site(cm_names_SVM, tsv)
+    get_cleavege_site(cm_names_SVM, tsv)
+    get_cleavege_site(cm_names_DL, tsv)
 
     #confusion matrices:
     print('cm construction')
-    confusion_matrix(cm_names_VH, cm_names_SVM)
+    confusion_matrix(cm_names_VH, cm_names_SVM, cm_names_DL)
 
     #analysis of SP length distribution on false negatives
 
     print('SP length distribution plot construction')
     sp_lenght_distribution(cm_names_VH, tsv, training)
     sp_lenght_distribution(cm_names_SVM, tsv, training)
+    sp_lenght_distribution(cm_names_DL, tsv, training)
 
     #n terminal plot
     n_terminal_plot(training, tsv, cm_names_SVM, K=40)
+    n_terminal_plot(training, tsv, cm_names_DL, K=40)
 
 
