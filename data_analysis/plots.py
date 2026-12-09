@@ -192,10 +192,10 @@ def aa_composition(df, nam, color, background={'A': 8.25  , 'G': 7.07,'V': 6.85,
 
     plot_df = (aminodf.T.rename_axis("dataset").reset_index().melt(id_vars="dataset", var_name="group", value_name="value"))
     fig, ax = plt.subplots(figsize=(16, 6))
-    sns.barplot(data=plot_df,x="dataset",y="value",hue="group",dodge=True, palette=[ "#58caedd1", color])
+    sns.barplot(data=plot_df,x="dataset",y="value",hue="group",dodge=True, palette=[ "#ed5885d1", color])
     ax.legend(title="Legend",
         handles=[
-            Patch(facecolor="#58caedd1", label='Background'),
+            Patch(facecolor="#ed5885d1", label='Background'),
             Patch(facecolor=color, label=f'{nam} Dataset')
             ],
         loc="upper right",
