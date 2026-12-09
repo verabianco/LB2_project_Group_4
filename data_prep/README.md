@@ -11,6 +11,6 @@ To implement any computational method, the dataset must be cleaned from redundan
 5. **Table finalization:** For each subset a new column containing protein sequences is added, in order to facilitate next pipline steps.
 
 **Outputs:**
-- *./cv_fold/CV_@.tsv*: 5 different folds for cross validation;
+- *./cv_fold/CV_#.tsv*: 5 different folds for cross validation;
 - *./sets/train.tsv*: full not-splitted training set;
 - *./sets/benchmarck.tsv*: testing dataset
