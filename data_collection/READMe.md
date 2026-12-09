@@ -17,7 +17,8 @@ Positive and negative eukaryotic protein datasets were retrieved from UniProtKB 
   - No signal peptide annotation (any evidence level)
   - experimental evidence confirming localization to non-secretory cellular compartments.
   
-+ **OUTPUTS**:
+**OUTPUTS**:
+
   *positive set*:
     - *output_positive_labeled.tsv*: metadata for positive set. Columns contain: Ids; Species; Taxa; Seq length; Cleavage site position; Label (1);
     - *output_positive.fasta*: fasta fie with protein sequences;
