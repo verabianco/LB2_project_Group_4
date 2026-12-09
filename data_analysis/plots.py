@@ -41,7 +41,7 @@ def taxonomy_pie(df, name):
     discard_taxa= ['Amoebozoa', 'Cryptophyceae', 'Discoba', 'Glaucocystophyceae', 'Haptista', 'Metamonada', 'Rhodophyta', 'Sar']
     df.loc[~df['Taxonomy'].isin(taxa), 'Taxonomy'] = 'Others'
     counts = df['Taxonomy'].value_counts()
-    print(counts)
+    #print(counts)
     fig, ax = plt.subplots()
     pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0, colors=["#4582e3bd", "#54d171d1", "#eb5358d4", "#9d85ead1", "#f2d776d3", "#58caedd1"])
     plt.title(f'Taxonomy Distribution ({name} Set)')
