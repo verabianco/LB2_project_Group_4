@@ -39,10 +39,9 @@ def taxonomy_pie(df, name):
 
     taxa= ['Metazoa', 'Fungi', 'Viridiplantae']
     discard_taxa= ['Amoebozoa', 'Cryptophyceae', 'Discoba', 'Glaucocystophyceae', 'Haptista', 'Metamonada', 'Rhodophyta', 'Sar']
-    df.loc[df['Taxonomy'].isin(discard_taxa), 'Taxonomy'] = 'Others'
+    df.loc[~df['Taxonomy'].isin(taxa), 'Taxonomy'] = 'Others'
     counts = df['Taxonomy'].value_counts()
-    counts=counts[counts>0.0]
-    #print(counts)
+    print(counts)
     fig, ax = plt.subplots()
     pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0, colors=["#4582e3bd", "#54d171d1", "#eb5358d4", "#9d85ead1", "#f2d776d3", "#58caedd1"])
     plt.title(f'Taxonomy Distribution ({name} Set)')
@@ -193,10 +192,10 @@ def aa_composition(df, nam, color, background={'A': 8.25  , 'G': 7.07,'V': 6.85,
 
     plot_df = (aminodf.T.rename_axis("dataset").reset_index().melt(id_vars="dataset", var_name="group", value_name="value"))
     fig, ax = plt.subplots(figsize=(16, 6))
-    sns.barplot(data=plot_df,x="dataset",y="value",hue="group",dodge=True, palette=[ "#917ffabc", color])
+    sns.barplot(data=plot_df,x="dataset",y="value",hue="group",dodge=True, palette=[ "#58caedd1", color])
     ax.legend(title="Legend",
         handles=[
-            Patch(facecolor="#917ffabc", label='Background'),
+            Patch(facecolor="#58caedd1", label='Background'),
             Patch(facecolor=color, label=f'{nam} Dataset')
             ],
         loc="upper right",
@@ -260,16 +259,16 @@ if __name__=='__main__':
     taxonomy_pie(df_bench, 'bench')
     taxonomy_pie(df_train, 'train')
     #sp lenght histogram
-    sp_lenght_hist(df_train, 'train', '#6aa84f')
-    sp_lenght_hist(df_bench, 'bench', '#3d85c6')
+    sp_lenght_hist(df_train, 'train', '#54d171d1')
+    sp_lenght_hist(df_bench, 'bench', "#4582e3bd")
     #pt lenght violin
 
     lenght_distribution_violin(df_bench, 'bench')
     lenght_distribution_violin(df_train, 'train')
 
     #aa composition
-    aa_composition(df_train, 'train', color= "#64b93f")
-    aa_composition(df_bench, 'bench', color= "#64a8e3")
+    aa_composition(df_train, 'train', color= "#54d171d1")
+    aa_composition(df_bench, 'bench', color= "#4582e3bd")
     #logo fasta
     get_cleavage_sites(df_train, 'train')
     get_cleavage_sites(df_bench, 'bench')
