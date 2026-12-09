@@ -1,3 +1,4 @@
+#!/home/um43/python3
 
 import sys
 from sys import argv
@@ -40,6 +41,7 @@ def taxonomy_pie(df, name):
     discard_taxa= ['Amoebozoa', 'Cryptophyceae', 'Discoba', 'Glaucocystophyceae', 'Haptista', 'Metamonada', 'Rhodophyta', 'Sar']
     df.loc[df['Taxonomy'].isin(discard_taxa), 'Taxonomy'] = 'Others'
     counts = df['Taxonomy'].value_counts()
+    counts=counts[counts>0.0]
     #print(counts)
     fig, ax = plt.subplots()
     pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0, colors=["#4582e3bd", "#54d171d1", "#eb5358d4", "#9d85ead1", "#f2d776d3", "#58caedd1"])
@@ -191,10 +193,10 @@ def aa_composition(df, nam, color, background={'A': 8.25  , 'G': 7.07,'V': 6.85,
 
     plot_df = (aminodf.T.rename_axis("dataset").reset_index().melt(id_vars="dataset", var_name="group", value_name="value"))
     fig, ax = plt.subplots(figsize=(16, 6))
-    sns.barplot(data=plot_df,x="dataset",y="value",hue="group",dodge=True, palette=[ '#faf07f', color])
+    sns.barplot(data=plot_df,x="dataset",y="value",hue="group",dodge=True, palette=[ "#917ffabc", color])
     ax.legend(title="Legend",
         handles=[
-            Patch(facecolor="#faf07f", label='Background'),
+            Patch(facecolor="#917ffabc", label='Background'),
             Patch(facecolor=color, label=f'{nam} Dataset')
             ],
         loc="upper right",
