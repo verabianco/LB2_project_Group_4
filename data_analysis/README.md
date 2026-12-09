@@ -5,10 +5,28 @@ Plots generated using the Seaborn library for dataset characterization and visua
 - **Signal peptide (SP) length distribution**
   <img width="920" height="346" alt="image" src="https://github.com/user-attachments/assets/1d89309b-e51e-4874-be2c-9b1ed0060b0e" />
 
-  The image shows consistency in the overall signal peptide distribution of the two datasets, with a median of 22 residues
+  The plots represents signal peptide distributions: it shows consistency in the overall signal peptide distribution of the two datasets, with a median of 22 residues
   
-- Protein length distribution (positive vs. negative)   
-- Comparative amino acid composition of SPs vs. background   
-- Taxonomic classification (kingdom and species level)   
+- **Protein length distribution (positive vs. negative)**
+  <img width="901" height="328" alt="image" src="https://github.com/user-attachments/assets/87500e91-0633-486b-a154-f33484144ff6" />
+    
+  The plots represents Protein length distribution, setting positive (blue) and negative (red) protein agains each other. All distributions appear to have a similar distribution with a mean length between 200 and 300 residues. In both dataset, the negative subset shows a higer mean length.
+  NB: For representation purposes, in this graph are included proteins with sequence length smaller then 3000 residues.
+  
+- **Comparative amino acid composition of SPs vs. background**
+  <img width="810" height="603" alt="image" src="https://github.com/user-attachments/assets/f9a44d41-6fcd-4564-9a5f-62c75e75b1d9" />
+
+  The plots represent amino acidic distribution of the clevege site for training (green) and benchmarck (blue) dataset, against Swiss-Prot background (magenta). Both dataset show a highly similar trend: apolar aa (A and L) are highly represented while charged and polar residues are underrepresented.
+
+- Taxonomic (kindom) classification:
+  <img width="804" height="392" alt="image" src="https://github.com/user-attachments/assets/8b01faaa-a41f-4102-a85d-92489d9704e8" />
+
+  The plots show the represented kindoms in the dataset: the most represented are Metazoa, Fungi and Viridiplantae with similar percentage across the two datasets.
+  
+- Species classification:
+  <img width="691" height="574" alt="image" src="https://github.com/user-attachments/assets/96d04904-08f3-4bd6-a59d-48c5d9606397" />
+
+  The plots show the represented species in the dataset: Homo Sapiens, Saccharomyces cerevisiae (strains: ATCC 204508/S288c and 972/ATCC 24843), Mus musculus, Arabidopsis thaliana
+
 - Sequence logos of SP cleavage sites (generated using weblogo.berkeley.edu)  
 ---
