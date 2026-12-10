@@ -120,13 +120,13 @@ def tm_plot(cm_vh, cm_svm, tsv):
     plt.savefig(f'./plots/barplot_TM.png', dpi=300, format='png', bbox_inches ='tight')
     plt.clf()
 
-def get_cleavege_site(cm_names, tsv):
+def get_cleavege_site(cm_names, tsv, output_name):
 
     names = pd.read_csv(cm_names, sep = "\t")['fn'].to_list()
     df_b=pd.read_csv(tsv, sep = "\t", header=0)
     sequences=df_b['Sequence'].to_list()
     
-    with  open('./plots/SP_region.txt', 'w') as output:
+    with  open(f'./plots/SP_region_{output_name}.txt', 'w') as output:
         for name, seq in zip(names, sequences):
                 if name in list(df_b['Ids']):
                     CS = int(df_b.loc[df_b['Ids'] == name, 'SP'].item())
@@ -182,7 +182,7 @@ def confusion_matrix(cm_names_vh, cm_names_svm, cm_names_dl):
     plt.savefig('./plots/confusion_matrices.png', dpi=300, format='png', bbox_inches ='tight')
     plt.clf()
 
-def sp_lenght_distribution(cm_svm, tsv, training):
+def sp_lenght_distribution(cm_svm, tsv, training, output_name):
 
     sns.set_theme()
     sns.set_theme(
@@ -222,10 +222,10 @@ def sp_lenght_distribution(cm_svm, tsv, training):
     lunghezze_fn = banch_pos[banch_pos['Ids'].isin(fn_ids)]['SP']
 
     # Controllo
-    print("\n--- Riassunto Dati SVH per Plot ---")
-    print(f"Totale Positivi nel benchmark: {len(lunghezze_tutti)}")
-    print(f"TP che hanno un valore SP: {len(lunghezze_tp)}")
-    print(f"FN che hanno un valore SP: {len(lunghezze_fn)}")
+    #print("\n--- Riassunto Dati SVH per Plot ---")
+    #print(f"Totale Positivi nel benchmark: {len(lunghezze_tutti)}")
+    #print(f"TP che hanno un valore SP: {len(lunghezze_tp)}")
+    #print(f"FN che hanno un valore SP: {len(lunghezze_fn)}")
 
     #plot
 
@@ -270,7 +270,7 @@ def sp_lenght_distribution(cm_svm, tsv, training):
     plt.tight_layout()
 
 
-    plt.savefig('./plots/svm_sp_length_hist.png', dpi=500, format='png')
+    plt.savefig(f'./plots/svm_sp_length_hist_{output_name}.png', dpi=500, format='png')
     plt.clf()
 
 def get_composition(sequence_list, k):
@@ -287,7 +287,7 @@ def get_composition(sequence_list, k):
     if total_aas == 0: return {aa: 0 for aa in amino_acids}
     return {aa: (count / total_aas) * 100 for aa, count in counts.items()}
 
-def n_terminal_plot(train_set, bench, cm, K=40):
+def n_terminal_plot(train_set, bench, cm, output_name, K=40):
     train_df = pd.read_csv(train_set, sep='\t', header=0)
     bench_df = pd.read_csv(bench, sep='\t', header=0)
     cm_df = pd.read_csv(cm, sep='\t', header=0)
@@ -301,9 +301,9 @@ def n_terminal_plot(train_set, bench, cm, K=40):
     tp_seqs = bench_df[bench_df['Ids'].isin(tp_ids)]['Sequence'].tolist()
     fn_seqs = bench_df[bench_df['Ids'].isin(fn_ids)]['Sequence'].tolist()
 
-    print(f"- Positive Training Set: {len(train_pos)} sequences")
-    print(f"- True Positive Bench  : {len(tp_seqs)} sequences")
-    print(f"- False Negative Bench : {len(fn_seqs)} sequences")
+    #print(f"- Positive Training Set: {len(train_pos)} sequences")
+    #print(f"- True Positive Bench  : {len(tp_seqs)} sequences")
+    #print(f"- False Negative Bench : {len(fn_seqs)} sequences")
     #n term composition calculation
     comp_train = get_composition(train_pos, K)
     comp_tp = get_composition(tp_seqs, K)
@@ -337,7 +337,7 @@ def n_terminal_plot(train_set, bench, cm, K=40):
     plt.ylabel('Frequency (%)', fontweight='bold')
     plt.legend(title='Dataset')
     plt.tight_layout()
-    output_filename = './plots/nterm_plot.png'
+    output_filename = f'./plots/nterm_plot_{output_name}.png'
     plt.savefig(output_filename, dpi=300)
     print(f"Graphic generated and saved as: {output_filename}")
 
@@ -358,10 +358,10 @@ if __name__=='__main__':
     tm_plot(cm_names_VH, cm_names_SVM, tsv )
 
     #get cleavege site
-    #print('get cleavege site')
-    get_cleavege_site(cm_names_VH, tsv)
-    get_cleavege_site(cm_names_SVM, tsv)
-    get_cleavege_site(cm_names_DL, tsv)
+    print('get cleavege site')
+    get_cleavege_site(cm_names_VH, tsv, output_name_VH)
+    get_cleavege_site(cm_names_SVM, tsv, output_name_SVM)
+    get_cleavege_site(cm_names_DL, tsv, output_name_DL)
 
     #confusion matrices:
     print('cm construction')
@@ -370,12 +370,13 @@ if __name__=='__main__':
     #analysis of SP length distribution on false negatives
 
     print('SP length distribution plot construction')
-    sp_lenght_distribution(cm_names_VH, tsv, training)
-    sp_lenght_distribution(cm_names_SVM, tsv, training)
-    sp_lenght_distribution(cm_names_DL, tsv, training)
+    sp_lenght_distribution(cm_names_VH, tsv, training, output_name_VH)
+    sp_lenght_distribution(cm_names_SVM, tsv, training, output_name_SVM)
+    sp_lenght_distribution(cm_names_DL, tsv, training, output_name_DL)
 
     #n terminal plot
-    n_terminal_plot(training, tsv, cm_names_SVM, K=40)
-    n_terminal_plot(training, tsv, cm_names_DL, K=40)
+    print('n terminal plot')
+    n_terminal_plot(training, tsv, cm_names_SVM,output_name_SVM, K=40 )
+    n_terminal_plot(training, tsv, cm_names_DL, output_name_DL, K=40)
 
 
