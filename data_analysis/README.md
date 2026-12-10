@@ -29,12 +29,12 @@ Plots are generated using the Seaborn library.
   
 - **Species classification:**
   
-  <img width="691" height="574" alt="image" src="https://github.com/user-attachments/assets/96d04904-08f3-4bd6-a59d-48c5d9606397" />
+  <img width="676" height="576" alt="image" src="https://github.com/user-attachments/assets/bee276a4-762c-4494-8f6a-517341cdaf4c" />
 
-  The plots show the represented species in the dataset: Homo Sapiens, Saccharomyces cerevisiae (strains: ATCC 204508/S288c and 972/ATCC 24843), Mus musculus, Arabidopsis thaliana are the most common ones. For both datasets, if a species was found less then 100 times
+  The plots show the represented species in the dataset: Homo Sapiens, Saccharomyces cerevisiae (strains: ATCC 204508/S288c and 972/ATCC 24843), Mus musculus, Arabidopsis thaliana are the most common ones. Species was found less then 1,25%, were grouped in the category 'others'.
 
 - **Sequence logos of SP cleavage sites:**
-
- 
- (generated using weblogo.berkeley.edu)  
+  <img width="495" height="410" alt="image" src="https://github.com/user-attachments/assets/6eb85579-2e45-43f4-abc5-dab9db7b48db" />
+  
+  Logo of the cleavage site region (-13,+2) generated using weblogo.berkeley.edu.
 ---
