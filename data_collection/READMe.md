@@ -22,8 +22,21 @@ Positive and negative eukaryotic protein datasets were retrieved from UniProtKB 
   *positive set*:
     - *output_positive_labeled.tsv*: metadata for positive set. Columns contain: Ids; Species; Taxa; Seq length; Cleavage site position; Label (1);
     - *output_positive.fasta*: fasta fie with protein sequences;
-      
   *negative set*:
     - *output_negative_labeled.tsv*: metadata for positive set. Columns contain: Ids; Species; Taxa; Seq length; T/F for presence of transmembrane domain in the first 90 residue; Lable (0);
     - *output_negative.fasta*: fasta fie with protein sequences;
- 
+
+ ### Directory organization:
+```text
+LB2_project_Group_4/
+├── data_collection/
+│   ├── positive/
+│   │      ├──positive.py
+│   │      ├──output_positive.fasta
+│   │      └──output_positive_labeled.tsv
+│   └── negative/
+│          ├──negative.tsv
+│          ├──output_negative.fasta
+│          └──output_negative_labeled.tsv
+```
+
