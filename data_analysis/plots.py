@@ -63,7 +63,8 @@ def species_pie(df, name):
             rc={'axes.facecolor': '.9', 'grid.color':'.8'}
         )
     counts1 = df['Species'].value_counts()
-    rare_species = counts1[counts1 < 100].index.tolist()
+    n= (len(df['Species'])*1.25)/100
+    rare_species = counts1[counts1 < n].index.tolist()
     df.loc[df['Species'].isin(rare_species), 'Species'] = 'Others'
     counts = df['Species'].value_counts()
     fig, ax = plt.subplots()
