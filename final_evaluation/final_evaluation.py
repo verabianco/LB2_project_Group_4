@@ -53,7 +53,7 @@ def species_pie_chart(cm_names, tsv, output_name):
 
     total = counts_fn.sum()
     selected_labels_fn = [
-            label+'\n'+ str((val / total) * 100)[:4]+'%' if (val / total) * 100 > 4 else ""
+            label+'\n'+ str((val / total) * 100)[:4]+'%' if (val / total) * 100 > 4.55 else ""
             for label, val in zip(counts_fn.index, counts_fn)
         ]
 
@@ -66,10 +66,10 @@ def species_pie_chart(cm_names, tsv, output_name):
     ax1.set_title('False Negatives', fontweight='bold')
     ax2.set_title('False Positives', fontweight='bold')
 
-    plt.savefig('./plots/species_dist_'+output_name+'.png', dpi=500, format='png', bbox_inches ='tight')
+    plt.savefig(f'./plots_{output_name}/species_dist_{output_name}.png', dpi=500, format='png', bbox_inches ='tight')
     plt.clf()
 
-def tm_plot(cm_vh, cm_svm, tsv):
+def tm_plot(cm_vh, cm_svm, cm_dl, tsv):
     sns.set_theme()
     sns.set_theme(
         context='paper',
@@ -83,6 +83,7 @@ def tm_plot(cm_vh, cm_svm, tsv):
 
     fp_vh = pd.read_csv(cm_vh, sep = "\t")['fp'].str.strip().to_list()
     fp_svm = pd.read_csv(cm_svm, sep = "\t")['fp'].str.strip().to_list()
+    fp_dl = pd.read_csv(cm_dl, sep = "\t")['fp'].str.strip().to_list()
 
     metadata_df = pd.read_csv(tsv, header=None, sep='\t')
 
@@ -104,20 +105,29 @@ def tm_plot(cm_vh, cm_svm, tsv):
                 if 'true' in str(val).strip().lower():
                         fp_first90_svm += 1
 
+    fp_first90_dl = 0
+    for id in fp_dl:
+            if id in all_ids:
+                    index = metadata_df[metadata_df[0] == id].index[0]
+                    val = metadata_df.loc[index, 4]
+                    if 'true' in str(val).strip().lower():
+                            fp_first90_dl += 1
+
     tm_baseline = ((metadata_df[4] == 'True').sum()/len(metadata_df))* 100
 
     tm_fp_vh = (fp_first90_vh/len(fp_vh)) * 100
     tm_fp_svm = (fp_first90_svm/len(fp_svm)) * 100
+    tm_fp_dl = (fp_first90_dl/len(fp_svm)) * 100
 
-    categories = ['von Heijne FPs\n'+str(tm_fp_vh)[:4]+'%', 'SVM FPs\n'+str(tm_fp_svm)[:4]+'%', 'Benchmark Negatives\n'+str(tm_baseline)[:4]+'%']
-    percentages = [tm_fp_vh, tm_fp_svm, tm_baseline]
+    categories = ['von Heijne FPs\n'+str(tm_fp_vh)[:4]+'%', 'SVM FPs\n'+str(tm_fp_svm)[:4]+'%','CNN FPs\n'+str(tm_fp_dl)[:4]+'%', 'Benchmark Negatives\n'+str(tm_baseline)[:4]+'%']
+    percentages = [tm_fp_vh, tm_fp_svm, tm_fp_dl, tm_baseline]
     fig, ax = plt.subplots(figsize=(8, 5))
     sns.barplot(x = categories, y = percentages, ax = ax)
     ax.set_title(' % (TM) helix in the protein N-terminus')
     ax.set_ylabel('Percentage (%)')
     ax.set_ylim(0, 12) 
     #ax.bar_label(ax.containers[0], fmt='%.1f%%', padding=3)
-    plt.savefig(f'./plots/barplot_TM.png', dpi=300, format='png', bbox_inches ='tight')
+    plt.savefig(f'./barplot_TM.png', dpi=300, format='png', bbox_inches ='tight')
     plt.clf()
 
 def get_cleavege_site(cm_names, tsv, output_name):
@@ -126,7 +136,7 @@ def get_cleavege_site(cm_names, tsv, output_name):
     df_b=pd.read_csv(tsv, sep = "\t", header=0)
     sequences=df_b['Sequence'].to_list()
     
-    with  open(f'./plots/SP_region_{output_name}.txt', 'w') as output:
+    with  open(f'./plots_{output_name}/SP_region_{output_name}.txt', 'w') as output:
         for name, seq in zip(names, sequences):
                 if name in list(df_b['Ids']):
                     CS = int(df_b.loc[df_b['Ids'] == name, 'SP'].item())
@@ -179,7 +189,7 @@ def confusion_matrix(cm_names_vh, cm_names_svm, cm_names_dl):
     axes[2].set_ylabel("True label")
 
     plt.tight_layout()
-    plt.savefig('./plots/confusion_matrices.png', dpi=300, format='png', bbox_inches ='tight')
+    plt.savefig('./confusion_matrices.png', dpi=300, format='png', bbox_inches ='tight')
     plt.clf()
 
 def sp_lenght_distribution(cm_svm, tsv, training, output_name):
@@ -270,7 +280,7 @@ def sp_lenght_distribution(cm_svm, tsv, training, output_name):
     plt.tight_layout()
 
 
-    plt.savefig(f'./plots/svm_sp_length_hist_{output_name}.png', dpi=500, format='png')
+    plt.savefig(f'./plots_{output_name}/svm_sp_length_hist_{output_name}.png', dpi=500, format='png')
     plt.clf()
 
 def get_composition(sequence_list, k):
@@ -337,9 +347,9 @@ def n_terminal_plot(train_set, bench, cm, output_name, K=40):
     plt.ylabel('Frequency (%)', fontweight='bold')
     plt.legend(title='Dataset')
     plt.tight_layout()
-    output_filename = f'./plots/nterm_plot_{output_name}.png'
+    output_filename = f'./plots_{output_name}/nterm_plot_{output_name}.png'
     plt.savefig(output_filename, dpi=300)
-    print(f"Graphic generated and saved as: {output_filename}")
+    #print(f"Graphic generated and saved as: {output_filename}")
 
 
 
@@ -355,7 +365,7 @@ if __name__=='__main__':
 
     #barplot
     print('barplot bonstruction')
-    tm_plot(cm_names_VH, cm_names_SVM, tsv )
+    tm_plot(cm_names_VH, cm_names_SVM, cm_names_DL,tsv )
 
     #get cleavege site
     print('get cleavege site')
