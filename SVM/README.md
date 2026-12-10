@@ -10,9 +10,9 @@ The first step of the process is to extract features from the N-terminal portion
 After feature selection, a correlation and variance filter is applied, in order to eliminate features with 0 variance and correlation higher than 0.9.
 
 The validation process to find the best hyperparameters for the model is carried out using a nested cross validation process. A Random forest method is applied to list in decreasing order each feature of the training set. The inner loop considers a set of 3 possible grids (C), 3 possible number of features (k) and 3 possible gamma (g).
-K = [D/4, D/2, D] (Where D represents the total number of features)
-C = [1, 4, 16] 
-G = [0.5, 1, 2]
+- K = [D/4, D/2, D] (Where D represents the total number of features)
+- C = [1, 4, 16] 
+- G = [0.5, 1, 2]
 The inner loops are used to select the combination of Hyperparameters that guarantee the training of a SVM with the higher MCC. These parameters are saved in './output_training/hyperparameters.tsv'.
 
 Given the selected hyperparameters for the specific outer run, a SVM model is trained and tested on the testing cv fold. MCC, PPV, SEN, Accuracy and F1 for each run are saved in './output_training/outer_metrics_final.tsv'.
@@ -28,5 +28,20 @@ The procedure applied for model training is the same:
 - TP, TN, FP, FN names are saved in './output_testing/cm_SVM.tsv'
 
 
-
+#### Directory Structure 
+```text
+LB2_project_Group_4/
+├── SVM/
+│   ├── feature_extraction.py
+│   ├── testing_SVM.py
+│   ├── training_SVM.py
+│   ├── input/
+│   │      └──aaindex1.txt
+│   ├── output_testing/
+│   │      ├──cm_SVM.tsv
+│   │      └──metrics.tsv
+│   └── output_testing/
+│          ├──hyperparameters.tsv
+│          └──outer_metrics_final.tsv
+```
 
