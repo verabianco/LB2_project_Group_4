@@ -34,6 +34,7 @@ Plots are generated using the Seaborn library.
   The plots show the represented species in the dataset: Homo Sapiens, Saccharomyces cerevisiae (strains: ATCC 204508/S288c and 972/ATCC 24843), Mus musculus, Arabidopsis thaliana are the most common ones. Species was found less then 1,25%, were grouped in the category 'others'.
 
 - **Sequence logos of SP cleavage sites:**
+  
   <img width="495" height="410" alt="image" src="https://github.com/user-attachments/assets/6eb85579-2e45-43f4-abc5-dab9db7b48db" />
   
   Logo of the cleavage site region (-13,+2) generated using weblogo.berkeley.edu.
