@@ -68,9 +68,7 @@ def species_pie(df, name):
     df.loc[df['Species'].isin(rare_species), 'Species'] = 'Others'
     counts = df['Species'].value_counts()
     fig, ax = plt.subplots()
-    if name=='train': colors=["#4582e3bd", "#54d171d1", "#eb5358d4", "#9d85ead1", "#f2d776d3", "#58caedd1",  "#d34fe4b0", "#1a8433d1","#f3ac31d1" ]
-    else: colors=["#4582e3bd", "#54d171d1", "#eb5358d4","#f2d776d3", "#9d85ead1", "#58caedd1", "#d34fe4b0", "#1a8433d1", "#f3ac31d1"]
-    pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0, colors=colors)
+    pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0)
     plt.title(f'Species Distribution ({name} Set)')
     plt.axis('equal') 
     plt.savefig(f'./plots_{name}/species_plot_{name}.png', dpi=500, format='png', bbox_inches ='tight')
