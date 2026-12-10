@@ -39,3 +39,26 @@ Plots are generated using the Seaborn library.
   
   Logo of the cleavage site region (-13,+2) generated using weblogo.berkeley.edu.
 ---
+
+#### Directory Structure 
+```text
+LB2_project_Group_4/
+├── data_analysis/
+│   ├── plots.py
+│   ├── plots_bench/
+│   │      ├──SP_region_bench.txt
+│   │      ├──barplot_bench.png
+│   │      ├──distribution_sp_bench.png
+│   │      ├──logo_bench.pdf
+│   │      ├──pt_lenght_plot_bench.png
+│   │      ├──species_plot_bench.png
+│   │      └──taxonomy_plot_bench.png
+│   └── plots_train/
+│          ├──SP_region_train.txt
+│          ├──barplot_train.png
+│          ├──distribution_sp_train.png
+│          ├──logo_train.pdf
+│          ├──pt_lenght_plot_train.png
+│          ├──species_plot_train.png
+│          └──taxonomy_plot_train.png
+```
