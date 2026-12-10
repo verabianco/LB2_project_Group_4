@@ -195,7 +195,9 @@ def gini_importance(tsv, filepath):
     )
     #open the tsv
     df_bench = pd.read_csv(tsv, sep='\t', header = 0)
-    lables = df_bench['NP'].astype(int)
+    df_bench = df_bench.dropna(subset=['Ids', 'Sequence', 'NP'])
+    df_bench =  df_bench[df_bench["NP"].isin([0, 1, "0", "1"])].copy()
+    lables = [int(float(x)) for x in df_bench["NP"]]
 
     #call the f extraction function
 
@@ -220,7 +222,7 @@ def gini_importance(tsv, filepath):
     plt.xlabel('importance in %')
     plt.ylabel('features')
     plt.tight_layout()
-    plt.savefig('./plots/gini_importance.png', dpi=300, format='png', bbox_inches ='tight')
+    plt.savefig('./gini_importance.png', dpi=300, format='png', bbox_inches ='tight')
     plt.clf()
 
 
