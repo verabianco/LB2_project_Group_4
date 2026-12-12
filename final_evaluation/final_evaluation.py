@@ -352,7 +352,7 @@ def n_terminal_plot(train_set, bench, cm, output_name, K=40):
     plt.savefig(output_filename, dpi=300)
     #print(f"Graphic generated and saved as: {output_filename}")
 
-def ven_diagram(cm1, cm2, cm3):
+def ven_diagram(cm1, cm2, cm3, group):
      
     sns.set_theme()
     sns.set_theme(
@@ -364,17 +364,17 @@ def ven_diagram(cm1, cm2, cm3):
             color_codes=True,
             rc={'axes.facecolor': '.9', 'grid.color':'.8'}
         )
-    fn_vh=set(pd.read_csv(cm1, sep='\t', header = 0)['fn'].dropna().tolist())
-    fn_svm=set(pd.read_csv(cm2, sep='\t', header = 0)['fn'].dropna().tolist())
-    fn_dl=set(pd.read_csv(cm3, sep='\t', header = 0)['fn'].dropna().tolist())
+    fn_vh=set(pd.read_csv(cm1, sep='\t', header = 0)[group].dropna().tolist())
+    fn_svm=set(pd.read_csv(cm2, sep='\t', header = 0)[group].dropna().tolist())
+    fn_dl=set(pd.read_csv(cm3, sep='\t', header = 0)[group].dropna().tolist())
     all_three = fn_vh & fn_svm & fn_dl
 
     fig, ax = plt.subplots(figsize=(6, 6))
     venn = venn3([fn_vh, fn_svm, fn_dl], set_labels=("VH", "SVM", "CNN"), ax=ax)
-    ax.set_title("Overlapping FNs")
+    ax.set_title(f"Overlapping {group}")
     plt.tight_layout()
 
-    fig.savefig("./venn_diagram.png", dpi=300, bbox_inches="tight")
+    fig.savefig(f"./venn_diagram_{group}.png", dpi=300, bbox_inches="tight")
 
     plt.clf()
 
@@ -417,6 +417,8 @@ if __name__=='__main__':
 
     #ven diagram
     print('venn diagram')
-    ven_diagram(cm_names_VH, cm_names_SVM, cm_names_DL)
+    ven_diagram(cm_names_VH, cm_names_SVM, cm_names_DL, 'fn')
+    ven_diagram(cm_names_VH, cm_names_SVM, cm_names_DL, 'fp')
+
 
 
