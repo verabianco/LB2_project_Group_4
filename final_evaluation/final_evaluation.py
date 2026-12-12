@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
+from matplotlib_venn import venn3
 from collections import Counter
 
 
@@ -117,7 +118,7 @@ def tm_plot(cm_vh, cm_svm, cm_dl, tsv):
 
     tm_fp_vh = (fp_first90_vh/len(fp_vh)) * 100
     tm_fp_svm = (fp_first90_svm/len(fp_svm)) * 100
-    tm_fp_dl = (fp_first90_dl/len(fp_svm)) * 100
+    tm_fp_dl = (fp_first90_dl/len(fp_dl)) * 100
 
     categories = ['von Heijne FPs\n'+str(tm_fp_vh)[:4]+'%', 'SVM FPs\n'+str(tm_fp_svm)[:4]+'%','CNN FPs\n'+str(tm_fp_dl)[:4]+'%', 'Benchmark Negatives\n'+str(tm_baseline)[:4]+'%']
     percentages = [tm_fp_vh, tm_fp_svm, tm_fp_dl, tm_baseline]
@@ -272,7 +273,7 @@ def sp_lenght_distribution(cm_svm, tsv, training, output_name):
     )
 
 
-    plt.title('SP length distribution: SVM error analysis')
+    plt.title(f'SP length distribution: {output_name} error analysis', pad=20, fontweight='bold')
     plt.xlabel('Signal Peptide Length')
     plt.ylabel('Density')
     plt.xlim(10, 40)
@@ -342,7 +343,7 @@ def n_terminal_plot(train_set, bench, cm, output_name, K=40):
     plt.figure(figsize=(14, 7))
     sns.barplot(data=df_melt, x='Amino Acid', y='Frequency (%)', hue='Group')
     
-    plt.title(f'N-terminal Composition (First {K} residues)', pad=20, fontweight='bold')
+    plt.title(f'N-terminal Composition (First {K} residues) - {output_name} method', pad=20, fontweight='bold')
     plt.xlabel('Amino Acid', fontweight='bold')
     plt.ylabel('Frequency (%)', fontweight='bold')
     plt.legend(title='Dataset')
@@ -351,6 +352,31 @@ def n_terminal_plot(train_set, bench, cm, output_name, K=40):
     plt.savefig(output_filename, dpi=300)
     #print(f"Graphic generated and saved as: {output_filename}")
 
+def ven_diagram(cm1, cm2, cm3):
+     
+    sns.set_theme()
+    sns.set_theme(
+            context='paper',
+            style='darkgrid',
+            palette='Paired',
+            font='sans-serif',
+            font_scale=1,
+            color_codes=True,
+            rc={'axes.facecolor': '.9', 'grid.color':'.8'}
+        )
+    fn_vh=set(pd.read_csv(cm1, sep='\t', header = 0)['fn'].dropna().tolist())
+    fn_svm=set(pd.read_csv(cm2, sep='\t', header = 0)['fn'].dropna().tolist())
+    fn_dl=set(pd.read_csv(cm3, sep='\t', header = 0)['fn'].dropna().tolist())
+    all_three = fn_vh & fn_svm & fn_dl
+
+    fig, ax = plt.subplots(figsize=(6, 6))
+    venn = venn3([fn_vh, fn_svm, fn_dl], set_labels=("VH", "SVM", "CNN"), ax=ax)
+    ax.set_title("Overlapping FNs")
+    plt.tight_layout()
+
+    fig.savefig("./venn_diagram.png", dpi=300, bbox_inches="tight")
+
+    plt.clf()
 
 
 
@@ -388,5 +414,9 @@ if __name__=='__main__':
     print('n terminal plot')
     n_terminal_plot(training, tsv, cm_names_SVM,output_name_SVM, K=40 )
     n_terminal_plot(training, tsv, cm_names_DL, output_name_DL, K=40)
+
+    #ven diagram
+    print('venn diagram')
+    ven_diagram(cm_names_VH, cm_names_SVM, cm_names_DL)
 
 
