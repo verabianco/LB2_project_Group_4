@@ -1,47 +1,52 @@
-## SVM training and testing process:
+## SVM Training and Testing Pipeline
 
-A support vector machine is trained in order to be able to recognise proteins with and without a Signal Peptide. 
+An RBF-kernel Support Vector Machine (SVM) is trained to distinguish eukaryotic proteins with a Signal Peptide (SP) from non-secretory proteins.
 
-***Training***
+### Training
 
-The first step of the process is to extract features from the N-terminal portion of the protein from the training set. The features will be:
-- Amino-acidic composition of the first 20 ca. amino-acids.
-- Max, Min and Avarege values of the propensity scales of selected protein parameters for the first 40 aa.
-After feature selection, a correlation and variance filter is applied, in order to eliminate features with 0 variance and correlation higher than 0.9.
+1. **Feature Extraction (`feature_extraction.py`)**  
+   Features are extracted from the N-terminal region of each protein in the training set:
+   - Amino acid composition up to the median SP cleavage site (first 22 residues).
+   - Maximum, minimum, and average values of 20 physicochemical propensity scales (from AAindex and ProtScale) over the first 40 residues using a sliding window.
 
-The validation process to find the best hyperparameters for the model is carried out using a nested cross validation process. A Random forest method is applied to list in decreasing order each feature of the training set. The inner loop considers a set of 3 possible grids (C), 3 possible number of features (k) and 3 possible gamma (g).
-- K = [D/4, D/2, D] (Where D represents the total number of features)
-- C = [1, 4, 16] 
-- G = [0.5, 1, 2]
-The inner loops are used to select the combination of Hyperparameters that guarantee the training of a SVM with the higher MCC. These parameters are saved in './output_training/hyperparameters.tsv'.
+2. **Feature Filtering**  
+   After feature extraction, a variance and correlation filter removes features with zero variance (`0.0`) or pairwise correlation higher than `0.9` (reducing the feature set from 80 to 73).
 
-Given the selected hyperparameters for the specific outer run, a SVM model is trained and tested on the testing cv fold. MCC, PPV, SEN, Accuracy and F1 for each run are saved in './output_training/outer_metrics_final.tsv'.
+3. **Nested 5-Fold Cross-Validation (`training_SVM.py`)**  
+   Hyperparameter tuning is performed via nested 5-fold cross-validation:
+   - A Random Forest (500 trees) ranks features in decreasing order of Gini importance (Mean Decrease in Impurity).
+   - The inner loop performs a grid search over:
+     - Number of top features: $k \in \{D/4,\ D/2,\ D\}$ (where $D$ is the total number of filtered features)
+     - Regularization parameter: $C \in \{1,\ 4,\ 16\}$
+     - RBF kernel coefficient: $\gamma \in \{0.5/k,\ 1/k,\ 2/k\}$
+   - The hyperparameter combination maximizing the **MCC** is selected for each outer run and saved to `./output_training/hyperparameters.tsv`.
+   - Using the selected hyperparameters, an SVM model is trained and evaluated on the corresponding outer test fold. Per-fold metrics (`MCC`, `PPV`, `SEN`, `Accuracy`, `F1`) along with `Mean` and `SE` are saved to `./output_training/outer_metrics_final.tsv`.
 
-***Testing***
-The SVM model is modeled on the full training set and tested on the benchmark set, using the hyperparameters of the outer run that gives the best MCC. 
-The procedure applied for model training is the same: 
-- Features of the training set are extracted and filtered using functions in 'feature_extraction.py';
-- Features of the benchmark set are extracted and columns filtered out from the training sets are also excluded;
-- A Random Forest is applied for ordering features for their informative capacity;
-- SVM model is trained on the training set, using the best performing hyperparameters;
-- SVM model is tested on the testing set, and metrics are saved in './output_testing/metrics.txt';
-- TP, TN, FP, FN names are saved in './output_testing/cm_SVM.tsv'
+### Testing (`testing_SVM.py`)
 
+The final SVM model is trained on the full training set and evaluated on the independent benchmark set using the hyperparameters from the best-performing outer run (highest MCC):
 
-#### Directory Structure 
+1. Features are extracted from the training set and filtered using `feature_extraction.py`.
+2. Features are extracted from the benchmark set, dropping the exact same columns filtered out during training.
+3. A Random Forest ranks the features by Gini importance.
+4. The final SVM model is trained on the full training set using the best hyperparameters.
+5. Predictions are evaluated on the benchmark set:
+   - Performance metrics are saved to `./output_testing/metrics.txt`.
+   - Confusion matrix protein IDs (`TP`, `TN`, `FP`, `FN`) are saved to `./output_testing/cm_SVM.tsv`.
+
+### Directory Structure
+
 ```text
 LB2_project_Group_4/
-├── SVM/
-│   ├── feature_extraction.py
-│   ├── testing_SVM.py
-│   ├── training_SVM.py
-│   ├── input/
-│   │      └──aaindex1.txt
-│   ├── output_testing/
-│   │      ├──cm_SVM.tsv
-│   │      └──metrics.tsv
-│   └── output_testing/
-│          ├──hyperparameters.tsv
-│          └──outer_metrics_final.tsv
-```
-
+└── SVM/
+    ├── feature_extraction.py
+    ├── training_SVM.py
+    ├── testing_SVM.py
+    ├── input/
+    │   └── aaindex1.txt
+    ├── output_training/
+    │   ├── hyperparameters.tsv
+    │   └── outer_metrics_final.tsv
+    └── output_testing/
+        ├── cm_SVM.tsv
+        └── metrics.txt
