@@ -8,8 +8,8 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 from matplotlib_venn import venn3
 from collections import Counter
-
-
+#python3 final_evaluation.py ../data_prep/sets/train.tsv ../data_prep/sets/benchmark.tsv ../VH/output_testing/cm_VH.tsv VH ../SVM/output_testing/cm_SVM.tsv SVM ../DL/output_testing/cm_DL.tsv DL
+#training, tsv, cm_names_VH, output_name_VH, cm_names_SVM, output_name_SVM, cm_names_DL, output_name_DL = argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7], argv[8]
 
 def species_pie_chart(cm_names, tsv, output_name):
     sns.set_theme()
@@ -43,32 +43,67 @@ def species_pie_chart(cm_names, tsv, output_name):
             Species = df_tsv.loc[df_tsv['Ids'] == name, 'Species'].item()
             species_list_fn.append(Species)
 
-    counts_fp=pd.Series(species_list_fp).value_counts()
-    counts_fn=pd.Series(species_list_fn).value_counts()
-    #selected lables
-    total = counts_fp.sum()
-    selected_labels_fp = [
-        label+'\n'+ str((val / total) * 100)[:4]+'%' if (val / total) * 100 > 9 else ""
+    counts_fp = pd.Series(species_list_fp).value_counts()
+    counts_fn = pd.Series(species_list_fn).value_counts()
+
+    total_fp = counts_fp.sum()
+    legend_labels_fp = [
+        f"{label} ({(val / total_fp) * 100:.1f}%)"
         for label, val in zip(counts_fp.index, counts_fp)
     ]
 
-    total = counts_fn.sum()
-    selected_labels_fn = [
-            label+'\n'+ str((val / total) * 100)[:4]+'%' if (val / total) * 100 > 4.55 else ""
-            for label, val in zip(counts_fn.index, counts_fn)
-        ]
+    total_fn = counts_fn.sum()
+    legend_labels_fn = [
+        f"{label} ({(val / total_fn) * 100:.1f}%)"
+        for label, val in zip(counts_fn.index, counts_fn)
+    ]
 
-    #plots
-    fig, (ax1, ax2) = plt.subplots(1, 2)
-    fig.suptitle(f'Species distribution analysis\nFP vs FN of {output_name} method', fontweight='bold')
-    ax1.pie(counts_fn, labels=selected_labels_fn, startangle=0, counterclock=False)
-    ax2.pie(counts_fp, labels=selected_labels_fp, startangle=180, counterclock=False)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 7))
+    fig.suptitle(f'Species Distribution Analysis\nFP vs FN of {output_name} method', fontweight='bold', fontsize=14)
 
-    ax1.set_title('False Negatives', fontweight='bold')
-    ax2.set_title('False Positives', fontweight='bold')
+    #wedges_fn, _ = ax1.pie(counts_fn, startangle=0, counterclock=False)
+    #wedges_fp, _ = ax2.pie(counts_fp, startangle=180, counterclock=False)
+    wedges_fn, _, _ = ax1.pie(
+        counts_fn,
+        startangle=0,
+        counterclock=False,
+        autopct=lambda pct: f'{pct:.1f}%' if pct > 4.5 else '',
+        pctdistance=0.75,
+        textprops={'color': 'white', 'fontweight': 'bold'}
+    )
+    wedges_fp, _, _ = ax2.pie(
+        counts_fp,
+        startangle=180,
+        counterclock=False,
+        autopct=lambda pct: f'{pct:.1f}%' if pct > 9 else '',
+        pctdistance=0.7,
+        textprops={'color': 'white', 'fontweight': 'bold'}
+    )
 
-    plt.savefig(f'./plots_{output_name}/species_dist_{output_name}.png', dpi=500, format='png', bbox_inches ='tight')
-    plt.clf()
+    ax1.set_title('False Negatives', fontweight='bold', pad=15)
+    ax2.set_title('False Positives', fontweight='bold', pad=15)
+
+    # Legend
+    ax1.legend(
+        wedges_fn, legend_labels_fn,
+        title="Species",
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.05),
+        frameon=True,
+        fontsize=9
+    )
+    ax2.legend(
+        wedges_fp, legend_labels_fp,
+        title="Species",
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.05),
+        frameon=True,
+        fontsize=9
+    )
+
+    plt.subplots_adjust(wspace=0.2)
+    plt.savefig(f'./plots_{output_name}/species_dist_{output_name}.png', dpi=500, format='png', bbox_inches='tight')
+    plt.close()
 
 def tm_plot(cm_vh, cm_svm, cm_dl, tsv):
     sns.set_theme()
@@ -273,7 +308,7 @@ def sp_lenght_distribution(cm_svm, tsv, training, output_name):
     )
 
 
-    plt.title(f'SP length distribution: {output_name} error analysis', pad=20, fontweight='bold')
+    plt.title(f'SP Length Distribution: {output_name} error analysis', pad=20, fontweight='bold')
     plt.xlabel('Signal Peptide Length')
     plt.ylabel('Density')
     plt.xlim(10, 40)

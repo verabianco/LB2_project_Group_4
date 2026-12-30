@@ -104,18 +104,18 @@ def feature_extraction(df, filepath, n, median):
         "Chou-Fasman_parameter"
         ]
 
-    '''crate list of scales'''
+    #create list of scale
     lista_scale, lista_windows = scales_aaindex(filepath)
-
-    '''feature extraction for propensity scales'''
+    
+    #feature extraction for propensity scales
     df = df.dropna(subset=['Sequence'])
     df = df.dropna(subset=['SP'])
 
     lista_seq = df['Sequence']
     lista_ids = df['Ids']
-    
 
     print("propensity scale extraction...\n")
+
     if len(lista_seq) != len(lista_ids):
         raise ValueError("list of sequences and list of ids are of different length")
 
@@ -148,8 +148,7 @@ def feature_extraction(df, filepath, n, median):
         df_output_ps[name+'_max'] = lista_max
         df_output_ps[name+'_min'] = lista_min
 
-    ############
-    '''feature extraction for aa composition '''
+    #feature extraction for aa composition
     print("aa composition extraction...\n")
 
     standard_aas = 'AVLIMFPGSWTNQCDEKRHY'
@@ -194,40 +193,56 @@ def gini_importance(tsv, filepath):
         rc={'axes.facecolor': '.9', 'grid.color':'.8'}
     )
     #open the tsv
-    df_bench = pd.read_csv(tsv, sep='\t', header = 0)
-    df_bench = df_bench.dropna(subset=['Ids', 'Sequence', 'NP'])
-    df_bench =  df_bench[df_bench["NP"].isin([0, 1, "0", "1"])].copy()
-    lables = [int(float(x)) for x in df_bench["NP"]]
+    df_train = pd.read_csv(tsv, sep='\t', header = 0)
+    df_train = df_train.dropna(subset=['Ids', 'Sequence', 'NP'])
+    df_train =  df_train[df_train["NP"].isin([0, 1, "0", "1"])].copy()
+    labels = [int(float(x)) for x in df_train["NP"]]
 
     #call the f extraction function
 
-    features=feature_extraction(df_bench, filepath, n=40, median=22)
+    features=feature_extraction(df_train, filepath, n=40, median=22)
     features = features.set_index("Ids")
     features.index = features.index.map(lambda x: x[0] if isinstance(x, tuple) else x)
     
     #do the random forest and select the top 10 important features
-    rf = RandomForestClassifier(n_estimators=500, random_state=0).fit(features, lables)
+    rf = RandomForestClassifier(n_estimators=500, random_state=0).fit(features, labels)
     indicies = np.argsort(rf.feature_importances_)[::-1][:10]    
     importances = rf.feature_importances_[indicies]*100
+    label_map = {
+        'kd_max': 'Kyte-Doolittle Hydrophobicity (max)',
+        'kd_avg': 'Kyte-Doolittle Hydrophobicity (avg)',
+        'prot_transmembrane_max': 'Transmembrane propensity (max)',
+        'prot_transmembrane_avg': 'Transmembrane propensity (avg)',
+        'Perc_buried_residues_max': 'Buried residues % (max)',
+        'Perc_exposed_residues_min': 'Exposed residues % (min)',
+        'Polarity_min': 'Polarity (min)',
+        'Polarity_avg': 'Polarity (avg)',
+        'Polarity_index_max': 'Polarity index (max)',
+        'Norm_flex_parameter_min': 'Normalized flexibility (min)',
+        'L': 'Leucine frequency (L)',
+        'Chou-Fasman_parameter_min': 'Chou-Fasman parameter (min)',
+        'prot_ratioHeteroEnd_min': 'Ratio hetero/end (min)'
+    }
     ind_names=[]
     print('Top 10 important features:')
     for i in indicies:
-        print(features.columns.to_list()[i])
-        ind_names.append(features.columns.to_list()[i])
+        col_name = features.columns.to_list()[i]
+        print(col_name)
+        ind_names.append(label_map.get(col_name, col_name))
 
     #plot 
     dictionary={'names': ind_names, 'importances': importances}
     sns.barplot(data=dictionary, x='importances', y='names')
-    plt.title(f'Features Gini Importace')
-    plt.xlabel('importance in %')
-    plt.ylabel('features')
+    plt.title(f'Features Gini Importance')
+    plt.xlabel('Importance (%)')
+    plt.ylabel('Features')
     plt.tight_layout()
     plt.savefig('./gini_importance.png', dpi=300, format='png', bbox_inches ='tight')
     plt.clf()
 
 
 if __name__=='__main__':
-    bench=argv[1]
+    train=argv[1]
     aaindex=argv[2]
-    gini_importance(bench, aaindex)
+    gini_importance(train, aaindex)
 
