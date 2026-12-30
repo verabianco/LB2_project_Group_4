@@ -12,6 +12,7 @@ from matplotlib.patches import Patch
 
 import pandas as pd
 import numpy as np
+#region functions
 
 def clean_dataset(df):
     numeric_cols = ["Length", "SP", "NP"]
@@ -25,7 +26,7 @@ def clean_dataset(df):
     return df
 
 def taxonomy_pie(df, name):
-    print(f'TAXONOMY PIE FOR {name}')
+    print(f'TAXONOMY PIE PLOT for {name} Set')
     sns.set_theme()
     sns.set_theme(
         context='paper',
@@ -46,12 +47,12 @@ def taxonomy_pie(df, name):
     pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0, colors=["#4582e3bd", "#54d171d1", "#eb5358d4", "#9d85ead1", "#f2d776d3", "#58caedd1"])
     plt.title(f'Taxonomy Distribution ({name} Set)')
     plt.axis('equal') 
-    plt.savefig(f'./plots_{name}/taxonomy_plot_{name}.png', dpi=500, format='png')
+    plt.savefig(f'./plots_{name.lower()}/taxonomy_plot_{name.lower()}.png', dpi=500, format='png')
     plt.clf()
 
  
 def species_pie(df, name):
-    print(f'SPECIES PIE FOR {name}')
+    print(f'SPECIES PIE PLOT for {name} Set')
     sns.set_theme()
     sns.set_theme(
             context='paper',
@@ -71,13 +72,13 @@ def species_pie(df, name):
     pie = ax.pie(counts, labels=counts.index, autopct="%1.1f%%", counterclock=False, startangle=0)
     plt.title(f'Species Distribution ({name} Set)')
     plt.axis('equal') 
-    plt.savefig(f'./plots_{name}/species_plot_{name}.png', dpi=500, format='png', bbox_inches ='tight')
+    plt.savefig(f'./plots_{name.lower()}/species_plot_{name.lower()}.png', dpi=500, format='png', bbox_inches ='tight')
     plt.clf()
 
 
 
 def lenght_distribution_violin(df, name):
-    print(f'lenght distribution plot FOR {name}')
+    print(f'LENGTH DISTRIBUTION PLOT for {name} Set')
     sns.set_theme()
     sns.set_theme(
             context='paper',
@@ -104,16 +105,16 @@ def lenght_distribution_violin(df, name):
             loc="upper right",
             frameon=True
         )
-    plt.title(f'Distibution of protein Length (Positive vs Negative {name} Set)')
+    plt.title(f'Protein Length Distribution (Positive vs Negative - {name} Set)')
     plt.xlabel('Class')
     plt.ylabel('Sequence Length')
     plt.tight_layout()
-    plt.savefig(f'./plots_{name}/pt_lenght_plot_{name}.png', dpi=500, format='png', bbox_inches ='tight')
+    plt.savefig(f'./plots_{name.lower()}/pt_lenght_plot_{name.lower()}.png', dpi=500, format='png', bbox_inches ='tight')
     plt.clf()
 
 
 def sp_lenght_hist(df, name, color):
-    print(f'sp lenght histogram FOR {name}')
+    print(f'SP Length Histogram ({name} Set)')
     sns.set_theme()
     sns.set_theme(
             context='paper',
@@ -136,12 +137,12 @@ def sp_lenght_hist(df, name, color):
     mediana_sp = filtered['SP'].median()
     plt.axvline(x=mediana_sp, color='#fa7f7f', linestyle='--', linewidth=2, label=f'Mediana: {mediana_sp:.2f}')
     plt.legend()
-    plt.title(f'Distribution of SP ({name} Set)')
+    plt.title(f'SP Distribution ({name} Set)')
     plt.xlabel('Sequence Length')
     plt.ylabel('Frequency')
     plt.tight_layout()
     ax.xaxis.set_major_locator(ticker.MaxNLocator(10))
-    plt.savefig(f'./plots_{name}/distribution_sp_{name}.png', dpi=500, format='png')
+    plt.savefig(f'./plots_{name.lower()}/distribution_sp_{name.lower()}.png', dpi=500, format='png')
     plt.clf()
 
 
@@ -151,7 +152,7 @@ def aa_composition(df, nam, color, background={'A': 8.25  , 'G': 7.07,'V': 6.85,
              'E': 6.71, 'K': 5.79 , 'D': 5.46, 'R': 5.52 , #charged
              'F': 3.86, 'Y' :2.92,'W': 1.10  }, #aromatic, 
              ):
-    print(f'aa BARPLOT FOR {nam}')
+    print(f'aa BARPLOT FOR {nam} Set')
     sns.set_theme()
     sns.set_theme(
             context='paper',
@@ -202,15 +203,15 @@ def aa_composition(df, nam, color, background={'A': 8.25  , 'G': 7.07,'V': 6.85,
     )
     plt.xlabel("AminoAcids")
     plt.ylabel("Percentage")
-    plt.title(f"Comparative AminoAcids Analysis for {nam} set- SwissProt Background")
+    plt.title(f"Comparative AminoAcids Analysis ({nam} Set - SwissProt Background)")
     plt.tight_layout()
-    plt.savefig(f'./plots_{nam}/barplot_{nam}.png', dpi=500, format='png')
+    plt.savefig(f'./plots_{nam.lower()}/barplot_{nam.lower()}.png', dpi=500, format='png')
     plt.clf()
 
 
 
 def get_cleavage_sites(df, name):
-    print(f'cleavege site  FOR {name}')
+    print(f'cleavage site  FOR {name}')
     sns.set_theme()
     sns.set_theme(
             context='paper',
@@ -223,7 +224,7 @@ def get_cleavage_sites(df, name):
         )
     df = df[df["NP"] == 1]
     df = df.reset_index(drop=True)
-    with  open(f'./plots_{name}/SP_region_{name}.txt', 'w') as output:
+    with  open(f'./plots_{name.lower()}/SP_region_{name.lower()}.txt', 'w') as output:
         for name in df['Ids'].to_list():
             CS = int(df.loc[df['Ids'] == name, 'SP'].item())
             seq = str(df.loc[df['Ids'] == name, 'Sequence'].item())
@@ -250,24 +251,27 @@ if __name__=='__main__':
     df_train=df_train[df_train.Length < 3000]
     df_bench=df_bench[df_bench.Length < 3000]'''
 
-    #plots
-    #spicies
-    species_pie(df_train, 'train')
-    species_pie(df_bench, 'bench')
-    #taxonomy
-    taxonomy_pie(df_bench, 'bench')
-    taxonomy_pie(df_train, 'train')
-    #sp lenght histogram
-    sp_lenght_hist(df_train, 'train', '#54d171d1')
-    sp_lenght_hist(df_bench, 'bench', "#4582e3bd")
-    #pt lenght violin
+    #region plots
+    #species
+    species_pie(df_train, 'Train')
+    species_pie(df_bench, 'Bench')
 
-    lenght_distribution_violin(df_bench, 'bench')
-    lenght_distribution_violin(df_train, 'train')
+    #taxonomy
+    taxonomy_pie(df_bench, 'Bench')
+    taxonomy_pie(df_train, 'Train')
+
+    #sp lenght histogram
+    sp_lenght_hist(df_train, 'Train', '#54d171d1')
+    sp_lenght_hist(df_bench, 'Bench', "#4582e3bd")
+
+    #pt lenght violin
+    lenght_distribution_violin(df_bench, 'Bench')
+    lenght_distribution_violin(df_train, 'Train')
 
     #aa composition
-    aa_composition(df_train, 'train', color= "#54d171d1")
-    aa_composition(df_bench, 'bench', color= "#4582e3bd")
+    aa_composition(df_train, 'Train', color= "#54d171d1")
+    aa_composition(df_bench, 'Bench', color= "#4582e3bd")
+
     #logo fasta
-    get_cleavage_sites(df_train, 'train')
-    get_cleavage_sites(df_bench, 'bench')
+    get_cleavage_sites(df_train, 'Train')
+    get_cleavage_sites(df_bench, 'Bench')
